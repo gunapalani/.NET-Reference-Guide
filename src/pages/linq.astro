@@ -1,0 +1,258 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const topics = [
+	{
+		title: 'LINQ Quick Reference',
+		questions: [
+			// === FUNDAMENTALS ===
+			{
+				q: 'What is LINQ?',
+				a: '<b><u>LINQ (Language Integrated Query)</u></b> is a <u>query language</u> integrated into C# for querying collections, databases, and XML.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var adults = users.Where(u => u.Age >= 18).ToList();\n\n// Works with: Lists, Arrays, DB (EF), XML, JSON</code></pre>',
+			},
+			{
+				q: 'What is the difference between Query Syntax and Method Syntax?',
+				a: '<b><u>Query Syntax</u></b> is SQL-like, <b><u>Method Syntax</u></b> uses lambda expressions.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Query Syntax\nvar result = from u in users\n             where u.Age > 18\n             select u.Name;\n\n// Method Syntax (more popular)\nvar result = users\n    .Where(u => u.Age > 18)\n    .Select(u => u.Name);</code></pre>',
+			},
+			{
+				q: 'What is the difference between IEnumerable and IQueryable?',
+				a: '<b><u>IEnumerable</u></b> → <u>in-memory</u> execution (LINQ to Objects)<br/><b><u>IQueryable</u></b> → <u>database-level</u> execution (translated to SQL)<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// IEnumerable - loads ALL then filters in memory\nIEnumerable&lt;User&gt; users = dbContext.Users;\nvar adults = users.Where(u => u.Age > 18);  // Filter in C#\n\n// IQueryable - filters at database level\nIQueryable&lt;User&gt; users = dbContext.Users;\nvar adults = users.Where(u => u.Age > 18);  // WHERE in SQL</code></pre>',
+			},
+			{
+				q: 'What is Deferred Execution?',
+				a: '<b><u>Deferred Execution</u></b> means query <u>executes only when enumerated</u> (foreach, ToList, etc.).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var query = users.Where(u => u.Age > 18);  // NOT executed yet\n\n// Executed when:\nforeach (var u in query) { }  // Now executes\nvar list = query.ToList();    // Now executes\nvar first = query.First();    // Now executes</code></pre>',
+			},
+			{
+				q: 'What is Immediate Execution?',
+				a: '<b><u>Immediate Execution</u></b> forces query to <u>execute instantly</u>.<br/><br/><b>Methods that trigger:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var list = query.ToList();      // Immediate\nvar array = query.ToArray();    // Immediate\nvar count = query.Count();      // Immediate\nvar first = query.First();      // Immediate\nvar dict = query.ToDictionary(x => x.Id);  // Immediate</code></pre>',
+			},
+			// === FILTERING & PROJECTION ===
+			{
+				q: 'What is Where clause?',
+				a: '<b><u>Where</u></b> <u>filters data</u> based on a condition.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var adults = users.Where(u => u.Age > 18);\n\nvar activeAdmins = users\n    .Where(u => u.IsActive && u.Role == "Admin");\n\n// With index\nvar indexed = items.Where((item, index) => index % 2 == 0);</code></pre>',
+			},
+			{
+				q: 'What is the difference between Select and SelectMany?',
+				a: '<b><u>Select</u></b> → one-to-one mapping<br/><b><u>SelectMany</u></b> → <u>flattens nested collections</u><br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Select - returns IEnumerable&lt;List&lt;Order&gt;&gt;\nvar orderLists = users.Select(u => u.Orders);\n\n// SelectMany - returns IEnumerable&lt;Order&gt; (flattened)\nvar allOrders = users.SelectMany(u => u.Orders);</code></pre>',
+			},
+			{
+				q: 'What is Projection?',
+				a: '<b><u>Projection</u></b> means <u>selecting specific fields</u> from objects.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Project to anonymous type\nvar projected = users.Select(u => new { u.Name, u.Email });\n\n// Project to DTO\nvar dtos = users.Select(u => new UserDto \n{ \n    FullName = u.FirstName + " " + u.LastName,\n    Age = u.Age \n});</code></pre>',
+			},
+			{
+				q: 'What are Anonymous Types?',
+				a: '<b><u>Anonymous Types</u></b> are <u>temporary types</u> created with `new { }`.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var result = users.Select(u => new \n{ \n    u.Name,           // Property name from source\n    Age = u.Age,      // Explicit name\n    IsAdult = u.Age >= 18\n});\n\n// Compiler generates: class { string Name; int Age; bool IsAdult; }</code></pre>',
+			},
+			// === SORTING ===
+			{
+				q: 'What is OrderBy?',
+				a: '<b><u>OrderBy</u></b> sorts <u>ascending</u>. Use <b>OrderByDescending</b> for reverse.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var sorted = users.OrderBy(u => u.Name);\n\nvar sortedDesc = users.OrderByDescending(u => u.Age);\n\n// Multiple sort levels\nvar multiSort = users\n    .OrderBy(u => u.LastName)\n    .ThenBy(u => u.FirstName)\n    .ThenByDescending(u => u.Age);</code></pre>',
+			},
+			// === GROUPING ===
+			{
+				q: 'What is GroupBy?',
+				a: '<b><u>GroupBy</u></b> <u>groups data by key</u> for aggregation.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var byDepartment = employees\n    .GroupBy(e => e.Department)\n    .Select(g => new \n    {\n        Department = g.Key,\n        Count = g.Count(),\n        AvgSalary = g.Average(e => e.Salary)\n    });</code></pre>',
+			},
+			// === QUANTIFIERS ===
+			{
+				q: 'What is the difference between Any() and All()?',
+				a: '<b><u>Any()</u></b> → <u>at least one</u> matches<br/><b><u>All()</u></b> → <u>all elements</u> match<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>bool hasAdmins = users.Any(u => u.Role == "Admin");\nbool allActive = users.All(u => u.IsActive);\n\n// Any() without predicate - checks if not empty\nbool hasItems = list.Any();  // Better than Count() > 0</code></pre>',
+			},
+			{
+				q: 'What is Contains?',
+				a: '<b><u>Contains</u></b> <u>checks if element exists</u> in collection.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var numbers = new[] { 1, 2, 3, 4, 5 };\nbool hasThree = numbers.Contains(3);  // true\n\n// With objects (uses Equals)\nbool hasUser = users.Contains(targetUser);\n\n// SQL IN clause equivalent\nvar ids = new[] { 1, 2, 3 };\nvar filtered = users.Where(u => ids.Contains(u.Id));</code></pre>',
+			},
+			// === ELEMENT OPERATORS ===
+			{
+				q: 'What is the difference between First and FirstOrDefault?',
+				a: '<b><u>First</u></b> → throws exception if empty<br/><b><u>FirstOrDefault</u></b> → returns null/default if empty<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var first = users.First();              // Throws if empty\nvar firstOrNull = users.FirstOrDefault(); // Returns null\n\n// With predicate\nvar admin = users.FirstOrDefault(u => u.Role == "Admin");</code></pre>',
+			},
+			{
+				q: 'What is the difference between Single and SingleOrDefault?',
+				a: '<b><u>Single</u></b> ensures <u>exactly one</u> record. Throws if 0 or 2+.<br/><b><u>SingleOrDefault</u></b> allows 0 or 1. Throws if 2+.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var user = users.Single(u => u.Id == 1);  // Exactly one\nvar user = users.SingleOrDefault(u => u.Email == email);\n\n// Use when you expect unique result (ID, unique key)</code></pre>',
+			},
+			// === JOINS ===
+			{
+				q: 'What is Join in LINQ?',
+				a: '<b><u>Join</u></b> <u>combines two collections</u> like SQL INNER JOIN.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var result = orders\n    .Join(customers,\n        order => order.CustomerId,    // Outer key\n        customer => customer.Id,       // Inner key\n        (order, customer) => new       // Result\n        {\n            order.Id,\n            CustomerName = customer.Name\n        });</code></pre>',
+			},
+			{
+				q: 'How to do Left Join in LINQ?',
+				a: '<b><u>Left Join</u></b> uses <u>GroupJoin + DefaultIfEmpty</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var leftJoin = from c in customers\n               join o in orders on c.Id equals o.CustomerId into customerOrders\n               from co in customerOrders.DefaultIfEmpty()\n               select new \n               { \n                   c.Name, \n                   OrderId = co?.Id \n               };</code></pre>',
+			},
+			// === AGGREGATION ===
+			{
+				q: 'What is the difference between Count and LongCount?',
+				a: '<b><u>Count</u></b> returns <u>int</u>, <b><u>LongCount</u></b> returns <u>long</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>int count = users.Count();           // Max: 2.1 billion\nlong bigCount = logs.LongCount();    // For huge collections\n\n// With predicate\nint adults = users.Count(u => u.Age >= 18);</code></pre>',
+			},
+			{
+				q: 'What are Sum, Min, Max, Average?',
+				a: '<b><u>Aggregate functions</u></b> for numeric values.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var total = orders.Sum(o => o.Amount);\nvar min = prices.Min();\nvar max = prices.Max();\nvar avg = scores.Average();\n\n// With selector\nvar avgAge = users.Average(u => u.Age);</code></pre>',
+			},
+			{
+				q: 'What is Aggregate?',
+				a: '<b><u>Aggregate</u></b> performs <u>custom aggregation</u> with accumulator.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Sum (manual)\nvar sum = numbers.Aggregate((acc, n) => acc + n);\n\n// String concatenation\nvar csv = names.Aggregate((acc, name) => acc + "," + name);\n\n// With seed\nvar product = numbers.Aggregate(1, (acc, n) => acc * n);</code></pre>',
+			},
+			// === PAGINATION ===
+			{
+				q: 'What are Skip and Take?',
+				a: '<b><u>Skip and Take</u></b> are used for <u>pagination</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>int page = 2, pageSize = 10;\n\nvar pagedUsers = users\n    .Skip((page - 1) * pageSize)  // Skip first 10\n    .Take(pageSize);               // Take next 10\n\n// SkipLast, TakeLast (from end)\nvar last5 = items.TakeLast(5);</code></pre>',
+			},
+			// === SET OPERATIONS ===
+			{
+				q: 'What is Distinct?',
+				a: '<b><u>Distinct</u></b> <u>removes duplicates</u> from collection.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var unique = numbers.Distinct();\n\n// DistinctBy (.NET 6+)\nvar uniqueByName = users.DistinctBy(u => u.Name);\n\n// With custom comparer\nvar unique = users.Distinct(new UserComparer());</code></pre>',
+			},
+			{
+				q: 'What is the difference between Cast and OfType?',
+				a: '<b><u>Cast&lt;T&gt;</u></b> → throws exception if cast fails<br/><b><u>OfType&lt;T&gt;</u></b> → <u>filters safely</u>, skips invalid types<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>ArrayList mixed = new() { 1, "two", 3, "four" };\n\nvar ints = mixed.OfType&lt;int&gt;();   // [1, 3] - filters\nvar ints = mixed.Cast&lt;int&gt;();    // Throws on "two"</code></pre>',
+			},
+			// === CONVERSION ===
+			{
+				q: 'What is AsEnumerable?',
+				a: '<b><u>AsEnumerable</u></b> <u>switches to LINQ-to-Objects</u> (in-memory).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// IQueryable → IEnumerable (switch from DB to memory)\nvar result = dbContext.Users\n    .Where(u => u.IsActive)      // Runs on DB\n    .AsEnumerable()               // Switch to memory\n    .Where(u => CustomMethod(u)); // Runs in C#</code></pre>',
+			},
+			{
+				q: 'What is AsQueryable?',
+				a: '<b><u>AsQueryable</u></b> <u>converts to IQueryable</u> for expression tree support.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>List&lt;User&gt; users = GetUsers();\n\n// Convert to IQueryable for dynamic queries\nIQueryable&lt;User&gt; query = users.AsQueryable();\n\n// Now can apply expression-based filters\nquery = query.Where(BuildDynamicFilter());</code></pre>',
+			},
+			{
+				q: 'What is ToDictionary?',
+				a: '<b><u>ToDictionary</u></b> <u>creates dictionary</u> from collection.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Key selector\nvar byId = users.ToDictionary(u => u.Id);\nvar user = byId[1];  // O(1) lookup\n\n// Key and value selector\nvar nameById = users.ToDictionary(\n    u => u.Id,      // Key\n    u => u.Name);   // Value</code></pre>',
+			},
+			// === ADVANCED ===
+			{
+				q: 'What is Zip?',
+				a: '<b><u>Zip</u></b> <u>combines two sequences</u> element by element.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var names = new[] { "John", "Jane" };\nvar ages = new[] { 25, 30 };\n\nvar combined = names.Zip(ages, (name, age) => new { name, age });\n// [{ name: "John", age: 25 }, { name: "Jane", age: 30 }]\n\n// .NET 6+ - returns tuples\nvar tuples = names.Zip(ages);  // [("John", 25), ("Jane", 30)]</code></pre>',
+			},
+			{
+				q: 'What is Chunk?',
+				a: '<b><u>Chunk</u></b> (.NET 6+) <u>splits collection</u> into sized batches.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var numbers = Enumerable.Range(1, 10);\n\nvar batches = numbers.Chunk(3);\n// [[1,2,3], [4,5,6], [7,8,9], [10]]\n\n// Useful for batch processing\nforeach (var batch in items.Chunk(100))\n{\n    await ProcessBatchAsync(batch);\n}</code></pre>',
+			},
+			{
+				q: 'What are Expression Trees?',
+				a: '<b><u>Expression Trees</u></b> represent code as data, used by <u>IQueryable</u> for SQL translation.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Lambda = compiled code\nFunc&lt;int, bool&gt; func = x => x > 5;\n\n// Expression = data structure of code\nExpression&lt;Func&lt;int, bool&gt;&gt; expr = x => x > 5;\n\n// EF uses expressions to build SQL\ndbContext.Users.Where(u => u.Age > 18);  // Expression → SQL WHERE</code></pre>',
+			},
+			{
+				q: 'What is Parallel LINQ (PLINQ)?',
+				a: '<b><u>PLINQ</u></b> uses <u>multiple threads</u> for parallel execution.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Sequential\nvar result = items.Where(x => ExpensiveCheck(x)).ToList();\n\n// Parallel\nvar result = items\n    .AsParallel()\n    .Where(x => ExpensiveCheck(x))\n    .ToList();\n\n// With degree of parallelism\nitems.AsParallel().WithDegreeOfParallelism(4);</code></pre>',
+			},
+			{
+				q: 'What is Lazy Loading vs Eager Loading in LINQ context?',
+				a: '<b><u>Lazy Loading</u></b> → loads data <u>when accessed</u><br/><b><u>Eager Loading</u></b> → loads <u>immediately with Include()</u><br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Lazy - N+1 problem\nvar users = context.Users.ToList();\nforeach (var u in users)\n    Console.WriteLine(u.Orders.Count);  // Query per user!\n\n// Eager - single query\nvar users = context.Users\n    .Include(u => u.Orders)\n    .ToList();</code></pre>',
+			},
+			{
+				q: 'What are LINQ Performance Issues?',
+				a: '<b><u>Common Performance Issues:</u></b><br/><br/>• <b>Multiple enumeration</b> → Query runs multiple times<br/>• <b>N+1 queries</b> → Lazy loading in loops<br/>• <b>Count() > 0</b> → Use Any() instead<br/>• <b>ToList() too early</b> → Loads all data<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Bad - multiple enumeration\nvar query = users.Where(u => u.IsActive);\nvar count = query.Count();    // Executes\nvar list = query.ToList();    // Executes again!\n\n// Good - materialize once\nvar list = users.Where(u => u.IsActive).ToList();\nvar count = list.Count;</code></pre>',
+			},
+			{
+				q: 'When not to use LINQ?',
+				a: '<b><u>Avoid LINQ when:</u></b><br/><br/>• <b>Performance-critical loops</b> → Use for loops<br/>• <b>Simple iterations</b> → foreach is clearer<br/>• <b>Very large datasets</b> → Consider manual optimization<br/>• <b>Need index access</b> → Arrays with for loop<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// LINQ overhead\nvar sum = numbers.Sum();\n\n// Faster for hot paths\nint sum = 0;\nfor (int i = 0; i < numbers.Length; i++)\n    sum += numbers[i];</code></pre>',
+			},
+			// === ADDITIONAL OPERATORS ===
+			{
+				q: 'What are Union, Intersect, and Except?',
+				a: '<b><u>Set Operations:</u></b><br/>• <b>Union</b> → Combines, removes duplicates<br/>• <b>Intersect</b> → Common elements only<br/>• <b>Except</b> → Elements in first not in second<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var a = new[] { 1, 2, 3 };\nvar b = new[] { 2, 3, 4 };\n\nvar union = a.Union(b);       // [1, 2, 3, 4]\nvar intersect = a.Intersect(b); // [2, 3]\nvar except = a.Except(b);     // [1]\n\n// .NET 6+ - By selector\nusers1.UnionBy(users2, u => u.Id);</code></pre>',
+			},
+			{
+				q: 'What is Concat?',
+				a: '<b><u>Concat</u></b> <u>combines sequences</u> without removing duplicates (unlike Union).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var a = new[] { 1, 2, 3 };\nvar b = new[] { 2, 3, 4 };\n\nvar concat = a.Concat(b);  // [1, 2, 3, 2, 3, 4]\nvar union = a.Union(b);    // [1, 2, 3, 4]\n\n// Concat is faster (no duplicate check)</code></pre>',
+			},
+			{
+				q: 'What is Reverse?',
+				a: '<b><u>Reverse</u></b> <u>reverses the order</u> of elements.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var numbers = new[] { 1, 2, 3, 4, 5 };\nvar reversed = numbers.Reverse();  // [5, 4, 3, 2, 1]\n\n// Deferred execution\nvar query = items\n    .OrderBy(x => x.Date)\n    .Reverse();  // Most recent first</code></pre>',
+			},
+			{
+				q: 'What is DefaultIfEmpty?',
+				a: '<b><u>DefaultIfEmpty</u></b> returns <u>default value if sequence is empty</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var empty = new int[] { };\n\nvar result = empty.DefaultIfEmpty();     // [0]\nvar result = empty.DefaultIfEmpty(-1);   // [-1]\n\n// Used in Left Joins\nfrom c in customers\njoin o in orders on c.Id equals o.CustomerId into g\nfrom order in g.DefaultIfEmpty()  // Keep customer even if no orders\nselect new { c.Name, order?.Id };</code></pre>',
+			},
+			{
+				q: 'What is SequenceEqual?',
+				a: '<b><u>SequenceEqual</u></b> <u>compares two sequences</u> for equality.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var a = new[] { 1, 2, 3 };\nvar b = new[] { 1, 2, 3 };\nvar c = new[] { 3, 2, 1 };\n\na.SequenceEqual(b);  // true (same order)\na.SequenceEqual(c);  // false (different order)\n\n// With custom comparer\nusers1.SequenceEqual(users2, new UserComparer());</code></pre>',
+			},
+			{
+				q: 'What is ElementAt and ElementAtOrDefault?',
+				a: '<b><u>ElementAt</u></b> gets element at <u>specific index</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var items = new[] { "a", "b", "c" };\n\nvar second = items.ElementAt(1);           // "b"\nvar tenth = items.ElementAtOrDefault(9);   // null (no exception)\n\n// .NET 6+ - Index from end\nvar last = items.ElementAt(^1);  // "c"</code></pre>',
+			},
+			{
+				q: 'What is Last and LastOrDefault?',
+				a: '<b><u>Last</u></b> gets the <u>last element</u> of sequence.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var numbers = new[] { 1, 2, 3, 4, 5 };\n\nvar last = numbers.Last();              // 5\nvar lastEven = numbers.Last(n => n % 2 == 0);  // 4\n\n// Safe version\nvar lastOrNull = numbers.LastOrDefault();      // 5 or default\nvar empty = new int[] { };\nvar safe = empty.LastOrDefault();  // 0 (no exception)</code></pre>',
+			},
+			{
+				q: 'What is ToLookup?',
+				a: '<b><u>ToLookup</u></b> is like GroupBy but with <u>immediate execution</u> and returns ILookup.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var lookup = users.ToLookup(u => u.Department);\n\n// Access like dictionary\nvar itUsers = lookup["IT"];  // All IT users\nvar hrUsers = lookup["HR"];  // All HR users\n\n// Key doesn\'t exist? Returns empty (not exception)\nvar unknown = lookup["Unknown"];  // Empty collection</code></pre>',
+			},
+			{
+				q: 'What are Range, Repeat, and Empty?',
+				a: '<b><u>Generation Methods</u></b> create sequences programmatically.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Range - generate sequence of numbers\nvar numbers = Enumerable.Range(1, 5);  // [1, 2, 3, 4, 5]\n\n// Repeat - same value multiple times\nvar zeros = Enumerable.Repeat(0, 3);   // [0, 0, 0]\n\n// Empty - empty typed sequence\nvar empty = Enumerable.Empty&lt;User&gt;();  // IEnumerable&lt;User&gt; with 0 items\n\n// Useful for: default returns, initialization</code></pre>',
+			},
+			{
+				q: 'What is the Let clause?',
+				a: '<b><u>Let clause</u></b> <u>stores intermediate results</u> in query syntax.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Without let - calculates twice\nvar query = from u in users\n            where u.Name.ToLower().Contains("john")\n            select u.Name.ToLower();\n\n// With let - calculates once\nvar query = from u in users\n            let lowerName = u.Name.ToLower()\n            where lowerName.Contains("john")\n            select lowerName;</code></pre>',
+			},
+		]
+	}
+];
+
+const totalQuestions = topics.reduce((sum, topic) => sum + topic.questions.length, 0);
+---
+
+<Layout title="LINQ Quick Reference - .NET Developer Guide">
+	<div class="max-w-4xl mx-auto px-4 py-12">
+		<!-- Header -->
+		<div class="mb-12">
+			<div class="flex items-center gap-3 mb-4">
+				<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-500 to-yellow-500 flex items-center justify-center text-2xl">
+					🔍
+				</div>
+				<h1 class="text-4xl font-bold text-gray-900">LINQ Quick Reference</h1>
+				<span class="ml-2 px-3 py-1 bg-orange-100 text-orange-700 text-sm font-medium rounded-full">
+					{totalQuestions} Questions
+				</span>
+			</div>
+			<p class="text-gray-600 text-lg">
+				Master Language Integrated Query (LINQ) concepts for powerful data manipulation.
+			</p>
+		</div>
+
+		<!-- Topics -->
+		<div class="space-y-8">
+			{topics.map((topic) => (
+				<div class="bg-white/70 backdrop-blur-sm rounded-xl border border-purple-100 overflow-hidden shadow-sm">
+					<div class="bg-gradient-to-r from-orange-50 to-yellow-50 px-6 py-4 border-b border-gray-200">
+						<h2 class="text-xl font-semibold text-gray-900">{topic.title}</h2>
+					</div>
+					<div class="divide-y divide-gray-100">
+						{topic.questions.map((qa) => (
+							<div class="p-6">
+								<h3 class="text-orange-700 font-medium mb-3 flex items-start gap-2">
+									<span class="text-orange-600 mt-1">Q:</span>
+									{qa.q}
+								</h3>
+								<div class="text-gray-700 pl-6">
+									<span class="text-yellow-600 font-medium">A:</span> <span set:html={qa.a}></span>
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
+			))}
+		</div>
+
+		<!-- Navigation -->
+		<div class="mt-12 flex justify-between">
+			<a href="/entity-framework" class="text-orange-600 hover:text-orange-700 flex items-center gap-2">
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+				</svg>
+				Previous: Entity Framework
+			</a>
+			<a href="/sql" class="text-orange-600 hover:text-orange-700 flex items-center gap-2">
+				Next: SQL
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+				</svg>
+			</a>
+		</div>
+	</div>
+</Layout>

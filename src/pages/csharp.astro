@@ -1,0 +1,254 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const topics = [
+  {
+    title: "C# Basics to Advanced",
+    questions: [
+      {
+        q: "What is C#?",
+        a: "C# is an <b><u>object-oriented, type-safe programming language</u></b> developed by Microsoft. It runs on the .NET platform and is used for web, desktop, cloud, and mobile apps.",
+      },
+      {
+        q: "How C# Code Gets Compiled and Executed?",
+        a: 'C# code goes through <b>two-stage compilation</b>:<br/><br/><b>1.</b> <u>C# Compiler</u> → Converts source code to <b>CIL (Common Intermediate Language)</b> or IL Code<br/><b>2.</b> <u>CLR (Common Language Runtime)</u> → Uses <b>JIT (Just-In-Time)</b> compilation to convert IL to <b>Machine Code</b> (Assemblies .exe/.dll)<br/><br/><img src="/images/csharp/csharp-compilation.png" alt="C# Compilation Process" class="mt-2 rounded-lg border border-gray-200 max-w-full" />',
+      },
+      {
+        q: "What is CLR?",
+        a: "<b><u>CLR (Common Language Runtime)</u></b> is the execution engine for .NET that handles:<br/><br/>• <u>Memory management</u> (Garbage Collection)<br/>• <u>Type safety</u> and security<br/>• <u>Exception handling</u><br/>• <u>JIT compilation</u> (IL → Native Code)",
+      },
+      {
+        q: "What is Namespace?",
+        a: '<b><u>Namespace</u></b> is a logical grouping of classes that <u>avoids naming conflicts</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>namespace MyApp.Models\n{\n    public class User { }\n}\n\n// Usage\nusing MyApp.Models;\nvar user = new User();</code></pre>',
+      },
+      {
+        q: "What is DLL?",
+        a: "<b><u>DLL (Dynamic Link Library)</u></b> is a file containing <u>compiled code</u> that can be <u>reused across applications</u>. It contains classes, methods, and resources that multiple programs can share.",
+      },
+      {
+        q: "Managed vs Unmanaged Code?",
+        a: '<b><u>Managed Code</u></b> → Runs under <u>CLR</u>, benefits from GC, type safety, and memory management.<br/><b><u>Unmanaged Code</u></b> → Runs <u>directly on OS</u>, no CLR (e.g., C/C++ code, COM objects).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Managed - C# code\nstring name = "Hello";\n\n// Unmanaged - calling Win32 API\n[DllImport("user32.dll")]\nstatic extern int MessageBox(IntPtr h, string m, string c, int t);</code></pre>',
+      },
+      {
+        q: "What is OOP?",
+        a: "OOP (Object-Oriented Programming) is a programming paradigm based on <b><u>objects</u></b> and <b><u>classes</u></b>. It has 4 pillars:<br/><br/><b>1. Encapsulation</b> → <u>Hiding internal data</u> and exposing only what's necessary using access modifiers (private, public). Protects data integrity.<br/><pre class=\"bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm\"><code>public class BankAccount\n{\n    private decimal _balance;  // Hidden\n    \n    public void Deposit(decimal amount)\n    {\n        if (amount > 0) _balance += amount;\n    }\n    \n    public decimal GetBalance() => _balance;  // Controlled access\n}</code></pre><br/><b>2. Inheritance</b> → A class <u>inherits properties and methods</u> from a parent class. Promotes code reuse.<br/><pre class=\"bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm\"><code>public class Animal\n{\n    public void Eat() => Console.WriteLine(\"Eating...\");\n}\n\npublic class Dog : Animal  // Inherits from Animal\n{\n    public void Bark() => Console.WriteLine(\"Woof!\");\n}\n\nvar dog = new Dog();\ndog.Eat();   // Inherited method\ndog.Bark();  // Own method</code></pre><br/><b>3. Polymorphism</b> → Same method behaves <u>differently</u>. Two types:<br/><br/><u>Method Overloading (Compile-time)</u> → Same method name, <b>different parameters</b>.<br/><pre class=\"bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm\"><code>public class Calculator\n{\n    public int Add(int a, int b) => a + b;\n    public double Add(double a, double b) => a + b;\n    public int Add(int a, int b, int c) => a + b + c;\n}\n\nvar calc = new Calculator();\ncalc.Add(2, 3);        // Calls int version → 5\ncalc.Add(2.5, 3.5);    // Calls double version → 6.0\ncalc.Add(1, 2, 3);     // Calls 3-param version → 6</code></pre><br/><u>Method Overriding (Runtime)</u> → Child class <b>redefines</b> parent's virtual/abstract method.<br/><pre class=\"bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm\"><code>public class Animal\n{\n    public virtual void Speak() => Console.WriteLine(\"Sound\");\n}\n\npublic class Cat : Animal\n{\n    public override void Speak() => Console.WriteLine(\"Meow\");\n}\n\npublic class Dog : Animal\n{\n    public override void Speak() => Console.WriteLine(\"Woof\");\n}\n\nAnimal animal = new Cat();\nanimal.Speak();  // Output: Meow (decided at runtime)</code></pre><br/><b>4. Abstraction</b> → <u>Hiding complex implementation</u> and showing only essential features. Achieved using <b>abstract classes</b> or <b>interfaces</b>.<br/><pre class=\"bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm\"><code>public abstract class Shape\n{\n    public abstract double GetArea();  // No implementation\n}\n\npublic class Circle : Shape\n{\n    public double Radius { get; set; }\n    public override double GetArea() => Math.PI * Radius * Radius;\n}\n\nShape shape = new Circle { Radius = 5 };\nConsole.WriteLine(shape.GetArea());  // 78.54</code></pre>",
+      },
+      {
+        q: "Difference between Value Type and Reference Type?",
+        a: '<b><u>Value types</u></b> store data directly (stack). <b><u>Reference types</u></b> store memory references (heap).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Value type - copied by value\nint a = 10;\nint b = a;\nb = 20;\nConsole.WriteLine(a);  // 10 (unchanged)\n\n// Reference type - copied by reference\nint[] arr1 = { 1, 2, 3 };\nint[] arr2 = arr1;\narr2[0] = 99;\nConsole.WriteLine(arr1[0]);  // 99 (changed)</code></pre>',
+      },
+      {
+        q: "Difference between struct and class?",
+        a: '<b><u>Struct</u></b> is a <u>value type</u> (stored on stack). <b><u>Class</u></b> is a <u>reference type</u> (stored on heap).<br/><br/><img src="/images/csharp/struct-vs-class.png" alt="Struct vs Class comparison" class="mt-2 mb-4 rounded-lg border border-gray-200 max-w-full" /><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>struct Point { public int X, Y; }  // Value type\nclass Person { public string Name; } // Reference type\n\nPoint p1 = new Point { X = 1 };\nPoint p2 = p1;  // Copies value\np2.X = 99;\nConsole.WriteLine(p1.X);  // 1 (unchanged)</code></pre>',
+      },
+      {
+        q: "What is Boxing and Unboxing?",
+        a: '<b><u>Boxing</u></b>: Converting a <u>value type</u> (stack) to a <u>reference type</u> (heap) by wrapping it in an object.<br/><b><u>Unboxing</u></b>: Extracting the value type back from the object.<br/><br/>Both have <b>performance overhead</b> due to memory allocation and copying.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Boxing\nint num = 42;\nobject boxed = num;\n\n// Unboxing\nint unboxed = (int)boxed;</code></pre>',
+      },
+      {
+        q: "What is Heap Memory?",
+        a: "<b><u>Heap</u></b> is a region of memory used for <u>dynamic allocation</u> of reference types. Managed by <b>Garbage Collector (GC)</b>.<br/><br/><b>Stack vs Heap:</b><br/>• <b>Stack</b> → Value types, fast, LIFO, auto-cleanup<br/>• <b>Heap</b> → Reference types, slower, GC-managed<br/><br/><b>Heap Generations:</b><br/>• <b>Gen 0</b> → Short-lived objects (new allocations)<br/>• <b>Gen 1</b> → Buffer between short/long-lived<br/>• <b>Gen 2</b> → Long-lived objects (static, singletons)<br/>• <b>LOH</b> → Large Object Heap (>85KB objects)<br/><br/><b>Example:</b><pre class=\"bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm\"><code>// Stack allocation\nint x = 10;  // Value type → Stack\n\n// Heap allocation\nstring name = \"John\";     // Reference type → Heap\nvar list = new List&lt;int&gt;();  // Object → Heap\n\n// Check memory\nConsole.WriteLine(GC.GetTotalMemory(false));  // Heap usage</code></pre>",
+      },
+      {
+        q: "When does Garbage Collector run?",
+        a: '<b><u>Garbage Collector (GC)</u></b> runs automatically when <u>memory pressure increases</u> or when Gen 0 heap is full. Can also be triggered manually with <b>GC.Collect()</b> (not recommended).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Force GC (avoid in production)\nGC.Collect();\nGC.WaitForPendingFinalizers();</code></pre>',
+      },
+      {
+        q: "Difference between var and dynamic?",
+        a: '<b><u>var</u></b> is <u>compile-time typed</u> (type inferred by compiler). <b><u>dynamic</u></b> is <u>runtime typed</u> (type resolved at runtime).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// var - type determined at compile time\nvar x = 10;       // x is int\n// x = "hello";   // ❌ Error: cannot assign string to int\n\n// dynamic - type determined at runtime\ndynamic y = 10;   // y is int\ny = "hello";      // ✅ OK: type changes at runtime</code></pre>',
+      },
+      {
+        q: "Difference between const and readonly?",
+        a: '<b><u>const</u></b> is a <u>compile-time constant</u> (value set at declaration, cannot change). <b><u>readonly</u></b> is a <u>runtime constant</u> (value can be set in constructor).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// const - compile-time, must initialize\nconst double PI = 3.14159;\n\n// readonly - runtime, can set in constructor\nclass Circle\n{\n    readonly double radius;\n    public Circle(double r) => radius = r;\n}</code></pre>',
+      },
+      {
+        q: "What is Enum?",
+        a: '<b><u>Enum</u></b> is a user-defined type with named constants, making code more readable.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>enum Status { Pending, Approved, Rejected }\n\nStatus s = Status.Approved;\nConsole.WriteLine(s);       // Approved\nConsole.WriteLine((int)s);  // 1</code></pre>',
+      },
+      {
+        q: "What is Constructor?",
+        a: '<b><u>Constructor</u></b> is a special method that <u>initializes an object</u> and runs when the object is created. Same name as class, no return type.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class Person\n{\n    public string Name { get; }\n    public Person(string name) => Name = name;  // Constructor\n}\n\nvar p = new Person("John");  // Constructor called</code></pre>',
+      },
+      {
+        q: "What is Sealed Class?",
+        a: '<b><u>Sealed class</u></b> <u>cannot be inherited</u>. It improves <b>security</b> and <b>performance</b> (JIT optimizations).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public sealed class Logger\n{\n    public void Log(string msg) => Console.WriteLine(msg);\n}\n\n// class MyLogger : Logger { }  // ❌ Error: cannot inherit</code></pre>',
+      },
+      {
+        q: "What is Static Class?",
+        a: "<b><u>Static class</u></b> <u>cannot be instantiated</u> and contains only static members. Used for <b>utility/helper methods</b>.<br/><br/><b>Example:</b><pre class=\"bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm\"><code>public static class MathHelper\n{\n    public static int Add(int a, int b) => a + b;\n}\n\nint result = MathHelper.Add(5, 3);  // No 'new' needed</code></pre>",
+      },
+      {
+        q: "Abstract Class vs Interface?",
+        a: '<b><u>Abstract Class</u></b> → Can have <u>implementation</u> and state, single inheritance only.<br/><b><u>Interface</u></b> → Only declarations (C# 8+ allows default implementation), supports <u>multiple inheritance</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>abstract class Animal\n{\n    public abstract void Speak();  // No body\n    public void Sleep() => Console.WriteLine("Zzz");  // Has body\n}\n\ninterface IFlyable\n{\n    void Fly();  // Declaration only\n}</code></pre>',
+      },
+      {
+        q: "Difference between == and .Equals()?",
+        a: '<b><u>==</u></b> compares <u>references</u> (for reference types). <b><u>.Equals()</u></b> compares <u>values</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>string a = new string("hello");\nstring b = new string("hello");\n\nConsole.WriteLine(a == b);      // True (string overrides ==)\nConsole.WriteLine(a.Equals(b)); // True\n\nobject x = new object();\nobject y = new object();\nConsole.WriteLine(x == y);      // False (different refs)</code></pre>',
+      },
+      {
+        q: "What is a delegate?",
+        a: 'A delegate is a <b><u>type-safe function pointer</u></b> that holds references to methods with a matching signature. Delegates are useful for <b><u>passing methods as input parameters</u></b>, implementing callbacks, and defining event handlers.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// 1. Declare delegate\npublic delegate int MathOperation(int a, int b);\n\n// 2. Methods matching the delegate signature\npublic static int Add(int x, int y) => x + y;\npublic static int Multiply(int x, int y) => x * y;\n\n// 3. Use delegate\nMathOperation operation = Add;\nConsole.WriteLine(operation(5, 3));  // Output: 8\n\noperation = Multiply;\nConsole.WriteLine(operation(5, 3));  // Output: 15\n\n// 4. Pass delegate as parameter\npublic static void ExecuteOperation(int a, int b, MathOperation op)\n{\n    Console.WriteLine($"Result: {op(a, b)}");\n}\n\nExecuteOperation(10, 5, Add);       // Result: 15\nExecuteOperation(10, 5, Multiply);  // Result: 50</code></pre>',
+      },
+      {
+        q: "What are Action, Func, and Predicate?",
+        a: 'These are <b><u>built-in generic delegates</u></b> in C#:<br/><br/>• <b>Func&lt;T, TResult&gt;</b> → <u>returns a value</u> (last type parameter is return type)<br/>• <b>Action&lt;T&gt;</b> → <u>no return value</u> (void)<br/>• <b>Predicate&lt;T&gt;</b> → <u>returns bool</u> (used for conditions)<br/><br/><b>Examples:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Func → returns a value\nFunc&lt;int, int, int&gt; add = (a, b) => a + b;\nConsole.WriteLine(add(5, 3));  // Output: 8\n\n// Action → no return value (void)\nAction&lt;string&gt; greet = name => Console.WriteLine($"Hello, {name}!");\ngreet("John");  // Output: Hello, John!\n\n// Predicate → returns bool\nPredicate&lt;int&gt; isEven = n => n % 2 == 0;\nConsole.WriteLine(isEven(4));  // Output: True\nConsole.WriteLine(isEven(7));  // Output: False\n</code></pre>',
+      },
+      {
+        q: "What is yield keyword?",
+        a: 'The <b><u>yield</u></b> keyword tells the compiler that the method is an <u>iterator block</u>. It returns collection elements <u>one at a time</u> (lazy evaluation) as <b>IEnumerable</b>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>IEnumerable&lt;int&gt; GetNumbers()\n{\n    yield return 1;\n    yield return 2;\n    yield return 3;\n}\n\nforeach (var n in GetNumbers())\n    Console.WriteLine(n);  // 1, 2, 3</code></pre>',
+      },
+      {
+        q: "What are Extension Methods?",
+        a: '<b><u>Extension methods</u></b> allow adding methods to existing types <u>without modifying them</u>. Must be static methods in a static class with <b>this</b> keyword.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public static class StringExtensions\n{\n    public static bool IsEmpty(this string str)\n    {\n        return string.IsNullOrEmpty(str);\n    }\n}\n\n// Usage\nstring name = "";\nConsole.WriteLine(name.IsEmpty());  // True</code></pre>',
+      },
+      {
+        q: "What is Indexer?",
+        a: '<b><u>Indexer</u></b> allows class objects to be <u>accessed like arrays</u> using square bracket notation.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>class Students\n{\n    private string[] names = new string[3];\n    public string this[int index]\n    {\n        get => names[index];\n        set => names[index] = value;\n    }\n}\n\nvar s = new Students();\ns[0] = "John";\nConsole.WriteLine(s[0]);  // John</code></pre>',
+      },
+      {
+        q: "What is using statement?",
+        a: '<b><u>using</u></b> statement ensures <u>proper disposal</u> of unmanaged resources by automatically calling <b>Dispose()</b> when the block exits.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Classic syntax\nusing (var file = new StreamReader("data.txt"))\n{\n    string content = file.ReadToEnd();\n}  // Dispose() called automatically\n\n// C# 8+ simplified syntax\nusing var reader = new StreamReader("data.txt");\nstring text = reader.ReadToEnd();</code></pre>',
+      },
+      {
+        q: "What is lock in C#?",
+        a: '<b><u>lock</u></b> ensures <u>thread-safe execution</u> by allowing only one thread to access a code block at a time.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>private static object _lock = new object();\n\nvoid SafeMethod()\n{\n    lock (_lock)\n    {\n        // Only one thread can execute this\n        counter++;\n    }\n}</code></pre>',
+      },
+      {
+        q: "What is Reflection?",
+        a: 'Reflection is used to inspect metadata and types at runtime. <b><u>It allows accessing assemblies, methods, and properties dynamically.</u></b><br/><br/><img src="/images/csharp/reflection-intellisense.png" alt="Visual Studio IntelliSense showing reflection" class="mt-4 rounded-lg border border-gray-200 max-w-full" />',
+      },
+      {
+        q: "What is async/await?",
+        a: '<b><u>async/await</u></b> is used for <u>asynchronous programming</u> to avoid thread blocking. <b>async</b> marks the method, <b>await</b> pauses until Task completes.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public async Task&lt;string&gt; GetDataAsync()\n{\n    await Task.Delay(1000);  // Non-blocking wait\n    return "Data loaded";\n}\n\nstring data = await GetDataAsync();</code></pre>',
+      },
+      {
+        q: "Task vs ValueTask?",
+        a: '<b><u>Task</u></b> → <u>Heap allocated</u>, used for most async operations.<br/><b><u>ValueTask</u></b> → <u>Struct-based</u>, optimized for scenarios where result is often available synchronously.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Task - always allocates\npublic async Task&lt;int&gt; GetAsync() => await Task.FromResult(42);\n\n// ValueTask - avoids allocation if cached\npublic ValueTask&lt;int&gt; GetCachedAsync() => new ValueTask&lt;int&gt;(42);</code></pre>',
+      },
+      {
+        q: "What is Singleton?",
+        a: '<b><u>Singleton</u></b> ensures only <u>one instance</u> exists throughout the application lifecycle. Often <b>sealed</b> to prevent inheritance.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public sealed class Singleton\n{\n    private static readonly Singleton _instance = new();\n    private Singleton() { }\n    public static Singleton Instance => _instance;\n}</code></pre>',
+      },
+      {
+        q: "What is Dependency Injection?",
+        a: '<b><u>Dependency Injection (DI)</u></b> is injecting dependencies instead of creating them manually. Improves <u>testability</u> and <u>loose coupling</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Register in Program.cs\nbuilder.Services.AddScoped&lt;IUserService, UserService&gt;();\n\n// Inject via constructor\npublic class UserController\n{\n    private readonly IUserService _userService;\n    public UserController(IUserService userService)\n    {\n        _userService = userService;\n    }\n}</code></pre>',
+      },
+      {
+        q: "What are SOLID Principles?",
+        a: "<b><u>SOLID</u></b> are 5 design principles for <u>maintainable</u> and <u>scalable</u> code:<br/><br/>• <b>S</b> - <u>Single Responsibility</u>: One class = one reason to change<br/>• <b>O</b> - <u>Open/Closed</u>: Open for extension, closed for modification<br/>• <b>L</b> - <u>Liskov Substitution</u>: Derived classes must be substitutable for base<br/>• <b>I</b> - <u>Interface Segregation</u>: Many small interfaces > one large interface<br/>• <b>D</b> - <u>Dependency Inversion</u>: Depend on abstractions, not concrete classes<br/><br/><b>Example:</b><pre class=\"bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm\"><code>// DIP - Depend on abstraction\npublic interface IRepository { void Save(); }\n\npublic class UserService\n{\n    private readonly IRepository _repo;  // Abstraction\n    public UserService(IRepository repo) => _repo = repo;\n}\n\n// ISP - Small focused interfaces\npublic interface IReadable { void Read(); }\npublic interface IWritable { void Write(); }</code></pre>",
+      },
+      {
+        q: "Difference between Hashtable and Dictionary?",
+        a: '<b><u>Hashtable is non-generic and slower. Dictionary is generic, type-safe, and faster.</u></b><br/><br/><b>Example (Hashtable):</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>using System.Collections;\n\nHashtable ht = new Hashtable();\nht.Add(1, "Apple");\nht.Add("B", 100);   // allowed (mixed types)\nConsole.WriteLine(ht[1]); // Apple</code></pre><br/><b>Example (Dictionary):</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>using System.Collections.Generic;\n\nDictionary&lt;int, string&gt; dict = new Dictionary&lt;int, string&gt;();\ndict.Add(1, "Apple");\n// dict.Add("B", 100); ❌ compile-time error\n\nConsole.WriteLine(dict[1]); // Apple</code></pre>',
+      },
+      {
+        q: "What is Controller Mapping?",
+        a: '<b><u>Controller mapping</u></b> maps <u>HTTP requests to controller actions</u>. Handled by <b>routing</b> in ASP.NET Core.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Attribute routing\n[Route("api/[controller]")]\npublic class UsersController : ControllerBase\n{\n    [HttpGet("{id}")]  // GET api/users/5\n    public IActionResult Get(int id) => Ok();\n}</code></pre>',
+      },
+      {
+        q: "How to Use Logger?",
+        a: 'Use <b><u>ILogger&lt;T&gt;</u></b> for logging. Supports <u>Console</u>, <u>File</u>, <u>AppInsights</u>, and more.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class UserService\n{\n    private readonly ILogger&lt;UserService&gt; _logger;\n    \n    public UserService(ILogger&lt;UserService&gt; logger)\n    {\n        _logger = logger;\n    }\n    \n    public void DoWork()\n    {\n        _logger.LogInformation("Work started");\n        _logger.LogError("An error occurred");\n    }\n}</code></pre>',
+      },
+      {
+        q: "Global Exception Handling?",
+        a: 'Use <b><u>middleware</u></b> or <b>UseExceptionHandler</b> for <u>centralized error handling</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs\napp.UseExceptionHandler("/Error");\n\n// Or custom middleware\napp.Use(async (context, next) =>\n{\n    try { await next(); }\n    catch (Exception ex)\n    {\n        context.Response.StatusCode = 500;\n        await context.Response.WriteAsJsonAsync(new { error = ex.Message });\n    }\n});</code></pre>',
+      },
+      {
+        q: "How to Handle Memory Leaks?",
+        a: "<b><u>Memory leaks</u></b> in .NET Web API occur when objects are not released properly.<br/><br/><b>When it occurs in Web API:</b><br/>• <u>HttpClient</u> created per request (socket exhaustion)<br/>• <u>DbContext</u> not disposed properly<br/>• <u>Singleton</u> holding scoped services<br/>• <u>Static collections</u> growing unbounded<br/>• <u>Event handlers</u> in hosted services not unsubscribed<br/>• <u>IMemoryCache</u> without size limits<br/><br/><b>How to handle:</b><br/>• Use <b>IHttpClientFactory</b> instead of new HttpClient()<br/>• Register <b>DbContext</b> as Scoped<br/>• Use proper <b>DI lifetimes</b> (Scoped, Transient, Singleton)<br/>• Set <b>cache size limits</b> and expiration<br/>• Use memory profilers (dotMemory, VS Diagnostic Tools)<br/><br/><b>Example:</b><pre class=\"bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm\"><code>// ❌ Memory leak - new HttpClient per request\npublic class BadService\n{\n    public async Task GetData()\n    {\n        using var client = new HttpClient();  // Socket exhaustion!\n    }\n}\n\n// ✅ Correct - Use IHttpClientFactory\nbuilder.Services.AddHttpClient();\n\npublic class GoodService\n{\n    private readonly IHttpClientFactory _factory;\n    public GoodService(IHttpClientFactory factory) => _factory = factory;\n    \n    public async Task GetData()\n    {\n        var client = _factory.CreateClient();  // Pooled\n    }\n}\n\n// ✅ DbContext - Scoped lifetime\nbuilder.Services.AddDbContext&lt;AppDbContext&gt;();</code></pre>",
+      },
+    ],
+  },
+];
+
+const totalQuestions = topics.reduce((sum, topic) => sum + topic.questions.length, 0);
+---
+
+<Layout title="C# Quick Reference - .NET Developer Guide">
+  <div class="max-w-4xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="mb-12">
+      <div class="flex items-center gap-3 mb-4">
+        <div
+          class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-2xl"
+        >
+          🔷
+        </div>
+        <h1 class="text-4xl font-bold text-gray-900">C# Quick Reference</h1>
+        <span class="ml-3 px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium">{totalQuestions} Questions</span>
+      </div>
+      <p class="text-gray-600 text-lg">
+        Master the core concepts of C# programming language.
+      </p>
+    </div>
+
+    <!-- Topics -->
+    <div class="space-y-8">
+      {
+        topics.map((topic, index) => (
+          <div class="bg-white/70 backdrop-blur-sm rounded-xl border border-purple-100 overflow-hidden shadow-sm">
+            <div class="bg-gradient-to-r from-purple-50 to-blue-50 px-6 py-4 border-b border-gray-200">
+              <h2 class="text-xl font-semibold text-gray-900">{topic.title}</h2>
+            </div>
+            <div class="divide-y divide-gray-100">
+              {topic.questions.map((qa) => (
+                <div class="p-6">
+                  <h3 class="text-purple-700 font-medium mb-3 flex items-start gap-2">
+                    <span class="text-purple-600 mt-1">Q:</span>
+                    {qa.q}
+                  </h3>
+                  <p class="text-gray-700 pl-6">
+                    <span class="text-green-600 font-medium">A:</span>{" "}
+                    <span set:html={qa.a} />
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Code Examples -->
+
+    <!-- Navigation -->
+    <div class="mt-12 flex justify-between">
+      <a
+        href="/"
+        class="text-purple-600 hover:text-purple-700 flex items-center gap-2"
+      >
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 19l-7-7 7-7"></path>
+        </svg>
+        Back to Home
+      </a>
+      <a
+        href="/entity-framework"
+        class="text-purple-600 hover:text-purple-700 flex items-center gap-2"
+      >
+        Next: Entity Framework
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5l7 7-7 7"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+</Layout>

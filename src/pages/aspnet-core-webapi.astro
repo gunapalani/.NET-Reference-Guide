@@ -1,0 +1,263 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const topics = [
+	{
+		title: 'ASP.NET Core Web API',
+		questions: [
+			// === FUNDAMENTALS ===
+			{
+				q: 'What is Web API?',
+				a: '<b><u>Web API</u></b> is a <u>RESTful HTTP service</u> that allows applications to communicate over HTTP using JSON/XML.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>[ApiController]\n[Route("api/[controller]")]\npublic class UsersController : ControllerBase\n{\n    [HttpGet]\n    public IActionResult GetAll() => Ok(new[] { "John", "Jane" });\n}</code></pre>',
+			},
+			{
+				q: 'What is Program.cs?',
+				a: '<b><u>Program.cs</u></b> is the <u>app startup configuration</u> file (single entry point in .NET 6+).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var builder = WebApplication.CreateBuilder(args);\n\n// Services (DI Container)\nbuilder.Services.AddControllers();\nbuilder.Services.AddEndpointsApiExplorer();\nbuilder.Services.AddSwaggerGen();\n\nvar app = builder.Build();\n\n// Middleware Pipeline\nif (app.Environment.IsDevelopment())\n    app.UseSwagger();\n\napp.UseHttpsRedirection();\napp.UseAuthorization();\napp.MapControllers();\n\napp.Run();</code></pre>',
+			},
+			{
+				q: 'What is Builder in Web API?',
+				a: '<b><u>Builder</u></b> is used in <u>Program.cs</u> to configure services and app.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var builder = WebApplication.CreateBuilder(args);\n\n// Configure services\nbuilder.Services.AddControllers();\nbuilder.Services.AddDbContext&lt;AppDbContext&gt;();\n\nvar app = builder.Build();\n\n// Configure middleware\napp.UseHttpsRedirection();\napp.MapControllers();\n\napp.Run();</code></pre>',
+			},
+			{
+				q: 'What is Controller?',
+				a: '<b><u>Controller</u></b> <u>handles HTTP requests</u> and returns responses.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>[ApiController]\n[Route("api/[controller]")]\npublic class ProductsController : ControllerBase\n{\n    [HttpGet]           // GET api/products\n    public IActionResult GetAll() => Ok(products);\n    \n    [HttpGet("{id}")]   // GET api/products/5\n    public IActionResult Get(int id) => Ok(product);\n    \n    [HttpPost]          // POST api/products\n    public IActionResult Create(Product p) => Created($"api/products/{p.Id}", p);\n}</code></pre>',
+			},
+			{
+				q: 'What is Routing?',
+				a: '<b><u>Routing</u></b> <u>maps URLs to controller actions</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Conventional routing\napp.MapControllerRoute(\n    name: "default",\n    pattern: "{controller=Home}/{action=Index}/{id?}");\n\n// Endpoint routing\napp.MapControllers();  // Uses attribute routes</code></pre>',
+			},
+			{
+				q: 'What is Attribute Routing?',
+				a: '<b><u>Attribute Routing</u></b> defines <u>routes directly on actions</u> using attributes.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>[Route("api/[controller]")]\npublic class OrdersController : ControllerBase\n{\n    [HttpGet("all")]           // GET api/orders/all\n    public IActionResult GetAll() => Ok();\n    \n    [HttpGet("{id:int}")]      // GET api/orders/5 (int constraint)\n    public IActionResult Get(int id) => Ok();\n    \n    [HttpGet("user/{userId}")] // GET api/orders/user/10\n    public IActionResult GetByUser(int userId) => Ok();\n}</code></pre>',
+			},
+			{
+				q: 'What are HTTP Status Codes?',
+				a: '<b><u>HTTP Status Codes</u></b> indicate request result:<br/><br/>• <b>200 OK</b> → Success<br/>• <b>201 Created</b> → Resource created<br/>• <b>204 No Content</b> → Success, no body (DELETE)<br/>• <b>400 Bad Request</b> → Invalid input<br/>• <b>401 Unauthorized</b> → Not authenticated<br/>• <b>403 Forbidden</b> → Authenticated but no permission<br/>• <b>404 Not Found</b> → Resource not found<br/>• <b>500 Internal Server Error</b> → Server error<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>[HttpGet("{id}")]\npublic IActionResult Get(int id)\n{\n    var user = _db.Users.Find(id);\n    if (user == null) return NotFound();      // 404\n    return Ok(user);                           // 200\n}\n\n[HttpPost]\npublic IActionResult Create(User user)\n{\n    _db.Users.Add(user);\n    return CreatedAtAction(nameof(Get), new { id = user.Id }, user);  // 201\n}</code></pre>',
+			},
+			// === REQUEST/RESPONSE ===
+			{
+				q: 'What is Middleware?',
+				a: '<b><u>Middleware</u></b> handles the <u>request/response pipeline</u>. Each component can process, modify, or pass to the next.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs - Middleware order matters!\napp.UseHttpsRedirection();\napp.UseAuthentication();\napp.UseAuthorization();\napp.MapControllers();\n\n// Custom middleware\napp.Use(async (context, next) =>\n{\n    Console.WriteLine("Before request");\n    await next();\n    Console.WriteLine("After response");\n});</code></pre>',
+			},
+			{
+				q: 'What is Model Binding?',
+				a: '<b><u>Model Binding</u></b> <u>maps HTTP request data to action parameters</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>[HttpPost]\npublic IActionResult Create(\n    [FromBody] UserDto user,      // From JSON body\n    [FromQuery] int page,         // From ?page=1\n    [FromRoute] int id,           // From URL /api/users/{id}\n    [FromHeader] string token)    // From headers\n{\n    return Ok(user);\n}</code></pre>',
+			},
+			{
+				q: 'What is Model Validation?',
+				a: '<b><u>Model Validation</u></b> <u>ensures data is valid</u> using Data Annotations.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class UserDto\n{\n    [Required]\n    [StringLength(50)]\n    public string Name { get; set; }\n    \n    [EmailAddress]\n    public string Email { get; set; }\n    \n    [Range(18, 100)]\n    public int Age { get; set; }\n}\n\n// [ApiController] returns 400 automatically if invalid</code></pre>',
+			},
+			{
+				q: 'What is Content Negotiation?',
+				a: '<b><u>Content Negotiation</u></b> returns response in format requested by client (JSON, XML).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Enable XML support\nbuilder.Services.AddControllers()\n    .AddXmlSerializerFormatters();\n\n// Client sends header:\n// Accept: application/json  → returns JSON\n// Accept: application/xml   → returns XML\n\n// Force specific format\n[Produces("application/json")]\npublic IActionResult Get() => Ok(data);</code></pre>',
+			},
+			// === DEPENDENCY INJECTION ===
+			{
+				q: 'What is Dependency Injection?',
+				a: '<b><u>Dependency Injection</u></b> is <u>built-in IoC</u> for managing service lifetimes.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs - Register\nbuilder.Services.AddScoped&lt;IUserService, UserService&gt;();\n\n// Controller - Inject via constructor\npublic class UsersController : ControllerBase\n{\n    private readonly IUserService _userService;\n    \n    public UsersController(IUserService userService)\n    {\n        _userService = userService;\n    }\n}</code></pre>',
+			},
+			{
+				q: 'What is Transient lifetime?',
+				a: '<b><u>Transient</u></b> creates a <u>new instance every time</u> the service is requested.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>builder.Services.AddTransient&lt;IGuidService, GuidService&gt;();\n\n// Each injection gets a new instance\npublic class GuidService : IGuidService\n{\n    public Guid Id { get; } = Guid.NewGuid();  // Different each time\n}</code></pre>',
+			},
+			{
+				q: 'What is Scoped lifetime?',
+				a: '<b><u>Scoped</u></b> creates <u>one instance per HTTP request</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>builder.Services.AddScoped&lt;IRequestService, RequestService&gt;();\n\n// Same instance throughout the request\n// Perfect for DbContext\nbuilder.Services.AddDbContext&lt;AppDbContext&gt;();  // Scoped by default</code></pre>',
+			},
+			{
+				q: 'What is Singleton lifetime?',
+				a: '<b><u>Singleton</u></b> creates <u>one instance for the entire app lifetime</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>builder.Services.AddSingleton&lt;ICacheService, CacheService&gt;();\n\n// Shared across all requests - must be thread-safe!\npublic class CacheService : ICacheService\n{\n    private readonly ConcurrentDictionary&lt;string, object&gt; _cache = new();\n}</code></pre>',
+			},
+			// === CONFIGURATION ===
+			{
+				q: 'What is Configuration in ASP.NET Core?',
+				a: '<b><u>Configuration</u></b> loads settings from <u>multiple sources</u> (appsettings.json, environment variables, etc.).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// appsettings.json\n{ "ConnectionStrings": { "Default": "Server=..." } }\n\n// Read in Program.cs\nvar connString = builder.Configuration.GetConnectionString("Default");\nvar value = builder.Configuration["MyKey"];\n\n// Inject IConfiguration\npublic class MyService(IConfiguration config)\n{\n    var setting = config["SectionName:Key"];\n}</code></pre>',
+			},
+			{
+				q: 'What is Options Pattern?',
+				a: '<b><u>Options Pattern</u></b> binds configuration sections to strongly-typed classes.<br/><br/><b>Types:</b><br/>• <b>IOptions&lt;T&gt;</b> → Singleton, no reload<br/>• <b>IOptionsSnapshot&lt;T&gt;</b> → Scoped, reloads per request<br/>• <b>IOptionsMonitor&lt;T&gt;</b> → Singleton, reloads on change<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// appsettings.json\n{ "EmailSettings": { "Host": "smtp.mail.com", "Port": 587 } }\n\n// Class\npublic class EmailSettings { public string Host; public int Port; }\n\n// Register\nbuilder.Services.Configure&lt;EmailSettings&gt;(\n    builder.Configuration.GetSection("EmailSettings"));\n\n// Inject\npublic class EmailService(IOptions&lt;EmailSettings&gt; options)\n{\n    var host = options.Value.Host;\n}</code></pre>',
+			},
+			// === SECURITY ===
+			{
+				q: 'What is HTTPS?',
+				a: '<b><u>HTTPS</u></b> provides <u>secure encrypted communication</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs\napp.UseHttpsRedirection();  // Redirects HTTP to HTTPS\n\n// Force HTTPS with HSTS\nif (!app.Environment.IsDevelopment())\n{\n    app.UseHsts();  // HTTP Strict Transport Security\n}\n\n// launchSettings.json\n"applicationUrl": "https://localhost:7001;http://localhost:5001"</code></pre>',
+			},
+			{
+				q: 'What is Authentication?',
+				a: '<b><u>Authentication</u></b> verifies <u>user identity</u> (Who are you?).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs\nbuilder.Services.AddAuthentication("Bearer")\n    .AddJwtBearer(options =>\n    {\n        options.TokenValidationParameters = new TokenValidationParameters\n        {\n            ValidateIssuer = true,\n            ValidIssuer = "MyApp"\n        };\n    });\n\napp.UseAuthentication();</code></pre>',
+			},
+			{
+				q: 'What is Authorization?',
+				a: '<b><u>Authorization</u></b> verifies <u>user permissions</u> (What can you do?).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>[Authorize]  // Requires authenticated user\npublic class OrdersController : ControllerBase\n{\n    [Authorize(Roles = "Admin")]  // Requires Admin role\n    [HttpDelete("{id}")]\n    public IActionResult Delete(int id) => Ok();\n}</code></pre>',
+			},
+			{
+				q: 'What is Authorization Policy?',
+				a: '<b><u>Authorization Policy</u></b> is <u>rule-based access control</u> for complex authorization logic.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs\nbuilder.Services.AddAuthorization(options =>\n{\n    options.AddPolicy("AdminOnly", policy =>\n        policy.RequireRole("Admin"));\n    \n    options.AddPolicy("Over18", policy =>\n        policy.RequireClaim("Age", "18"));\n});\n\n// Controller\n[Authorize(Policy = "AdminOnly")]\npublic IActionResult AdminAction() => Ok();</code></pre>',
+			},
+			{
+				q: 'What is JWT?',
+				a: '<b><u>JWT (JSON Web Token)</u></b> is used for <u>token-based authentication</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Generate token\nvar claims = new[] { new Claim(ClaimTypes.Name, "john") };\nvar key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("secret-key"));\nvar creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);\n\nvar token = new JwtSecurityToken(\n    issuer: "myapp",\n    audience: "myapp",\n    claims: claims,\n    expires: DateTime.Now.AddHours(1),\n    signingCredentials: creds);\n\nreturn new JwtSecurityTokenHandler().WriteToken(token);</code></pre>',
+			},
+			{
+				q: 'What is Auth Middleware?',
+				a: '<b><u>Auth Middleware</u></b> handles <u>JWT, OAuth</u>, and other authentication schemes.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// JWT Authentication\nbuilder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)\n    .AddJwtBearer(options =>\n    {\n        options.Authority = "https://auth.example.com";\n        options.Audience = "myapi";\n    });\n\n// OAuth\nbuilder.Services.AddAuthentication()\n    .AddGoogle(options =>\n    {\n        options.ClientId = "...";\n        options.ClientSecret = "...";\n    });</code></pre>',
+			},
+			{
+				q: 'What is CORS?',
+				a: '<b><u>CORS (Cross-Origin Resource Sharing)</u></b> allows APIs to accept requests from <u>different domains</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs\nbuilder.Services.AddCors(options =>\n{\n    options.AddPolicy("AllowFrontend", policy =>\n    {\n        policy.WithOrigins("https://myapp.com")\n              .AllowAnyHeader()\n              .AllowAnyMethod();\n    });\n});\n\napp.UseCors("AllowFrontend");\n\n// Or allow all (dev only)\npolicy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();</code></pre>',
+			},
+			// === FILTERS ===
+			{
+				q: 'What are Filters?',
+				a: '<b><u>Filters</u></b> handle <u>cross-cutting concerns</u> like logging, caching, exception handling. Run at specific points in the pipeline.<br/><br/><b>Types:</b> Authorization → Resource → Action → Exception → Result',
+			},
+			{
+				q: 'What is Action Filter?',
+				a: '<b><u>Action Filter</u></b> runs <u>before/after action execution</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class LogActionFilter : IActionFilter\n{\n    public void OnActionExecuting(ActionExecutingContext context)\n    {\n        Console.WriteLine($"Executing: {context.ActionDescriptor.DisplayName}");\n    }\n    \n    public void OnActionExecuted(ActionExecutedContext context)\n    {\n        Console.WriteLine("Action completed");\n    }\n}\n\n// Apply\n[ServiceFilter(typeof(LogActionFilter))]\npublic IActionResult Get() => Ok();</code></pre>',
+			},
+			{
+				q: 'What is Exception Filter?',
+				a: '<b><u>Exception Filter</u></b> <u>handles exceptions</u> thrown by actions.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class GlobalExceptionFilter : IExceptionFilter\n{\n    public void OnException(ExceptionContext context)\n    {\n        context.Result = new ObjectResult(new\n        {\n            error = context.Exception.Message\n        })\n        { StatusCode = 500 };\n        \n        context.ExceptionHandled = true;\n    }\n}\n\n// Register globally\nbuilder.Services.AddControllers(options =>\n    options.Filters.Add<GlobalExceptionFilter>());</code></pre>',
+			},
+			{
+				q: 'What is Result Filter?',
+				a: '<b><u>Result Filter</u></b> <u>modifies the response</u> before/after result execution.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class AddHeaderFilter : IResultFilter\n{\n    public void OnResultExecuting(ResultExecutingContext context)\n    {\n        context.HttpContext.Response.Headers.Add("X-Custom", "Value");\n    }\n    \n    public void OnResultExecuted(ResultExecutedContext context) { }\n}</code></pre>',
+			},
+			// === ERROR HANDLING & LOGGING ===
+			{
+				q: 'What is Global Exception Handling?',
+				a: '<b><u>Global Exception Handling</u></b> uses <u>middleware</u> for centralized error handling.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs\napp.UseExceptionHandler(app => app.Run(async context =>\n{\n    var exception = context.Features.Get&lt;IExceptionHandlerFeature&gt;()?.Error;\n    context.Response.StatusCode = 500;\n    await context.Response.WriteAsJsonAsync(new { error = exception?.Message });\n}));</code></pre>',
+			},
+			{
+				q: 'What is Logging?',
+				a: '<b><u>Logging</u></b> uses <u>ILogger with providers</u> (Console, File, AppInsights).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class OrderService\n{\n    private readonly ILogger&lt;OrderService&gt; _logger;\n    \n    public OrderService(ILogger&lt;OrderService&gt; logger)\n    {\n        _logger = logger;\n    }\n    \n    public void ProcessOrder(int id)\n    {\n        _logger.LogInformation("Processing order {OrderId}", id);\n        _logger.LogWarning("Low stock");\n        _logger.LogError("Order failed");\n    }\n}</code></pre>',
+			},
+			// === PERFORMANCE ===
+			{
+				q: 'What is Caching?',
+				a: '<b><u>Caching</u></b> stores data for faster access using <u>MemoryCache or Redis</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// In-Memory Cache\nbuilder.Services.AddMemoryCache();\n\npublic class ProductService\n{\n    private readonly IMemoryCache _cache;\n    \n    public Product GetProduct(int id)\n    {\n        return _cache.GetOrCreate($"product_{id}", entry =>\n        {\n            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10);\n            return _db.Products.Find(id);\n        });\n    }\n}</code></pre>',
+			},
+			{
+				q: 'What is Pagination?',
+				a: '<b><u>Pagination</u></b> handles <u>large datasets</u> by returning data in pages.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>[HttpGet]\npublic IActionResult GetUsers([FromQuery] int page = 1, [FromQuery] int pageSize = 10)\n{\n    var users = _db.Users\n        .Skip((page - 1) * pageSize)\n        .Take(pageSize)\n        .ToList();\n    \n    return Ok(new\n    {\n        Data = users,\n        Page = page,\n        PageSize = pageSize,\n        TotalCount = _db.Users.Count()\n    });\n}\n\n// GET api/users?page=2&pageSize=20</code></pre>',
+			},
+			{
+				q: 'What is Rate Limiting?',
+				a: '<b><u>Rate Limiting</u></b> <u>prevents API abuse</u> by limiting requests.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// .NET 7+\nbuilder.Services.AddRateLimiter(options =>\n{\n    options.AddFixedWindowLimiter("fixed", opt =>\n    {\n        opt.Window = TimeSpan.FromMinutes(1);\n        opt.PermitLimit = 100;  // 100 requests per minute\n    });\n});\n\napp.UseRateLimiter();\n\n[EnableRateLimiting("fixed")]\npublic class ApiController : ControllerBase { }</code></pre>',
+			},
+			// === EXTERNAL SERVICES ===
+			{
+				q: 'How to Call Third-Party API?',
+				a: '<b><u>Third-party API</u></b> calls use <u>HttpClient</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class WeatherService\n{\n    private readonly HttpClient _client;\n    \n    public WeatherService(HttpClient client)\n    {\n        _client = client;\n        _client.BaseAddress = new Uri("https://api.weather.com");\n    }\n    \n    public async Task&lt;Weather&gt; GetWeatherAsync(string city)\n    {\n        return await _client.GetFromJsonAsync&lt;Weather&gt;($"/weather/{city}");\n    }\n}</code></pre>',
+			},
+			{
+				q: 'What is IHttpClientFactory?',
+				a: '<b><u>IHttpClientFactory</u></b> <u>manages HttpClient lifecycle</u> to prevent socket exhaustion.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs\nbuilder.Services.AddHttpClient&lt;IWeatherService, WeatherService&gt;(client =>\n{\n    client.BaseAddress = new Uri("https://api.weather.com");\n    client.DefaultRequestHeaders.Add("API-Key", "xxx");\n});\n\n// Named client\nbuilder.Services.AddHttpClient("github", c =>\n    c.BaseAddress = new Uri("https://api.github.com"));</code></pre>',
+			},
+			{
+				q: 'What is AutoMapper?',
+				a: '<b><u>AutoMapper</u></b> <u>maps DTO ↔ Entity</u> automatically.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Profile\npublic class MappingProfile : Profile\n{\n    public MappingProfile()\n    {\n        CreateMap&lt;User, UserDto&gt;();\n        CreateMap&lt;UserDto, User&gt;();\n    }\n}\n\n// Register\nbuilder.Services.AddAutoMapper(typeof(MappingProfile));\n\n// Usage\nvar dto = _mapper.Map&lt;UserDto&gt;(user);</code></pre>',
+			},
+			// === HOSTING & DEPLOYMENT ===
+			{
+				q: 'What is Kestrel?',
+				a: '<b><u>Kestrel</u></b> is the <u>cross-platform web server</u> for ASP.NET Core.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs - Configure Kestrel\nbuilder.WebHost.ConfigureKestrel(options =>\n{\n    options.ListenAnyIP(5000);  // HTTP\n    options.ListenAnyIP(5001, listenOptions =>\n    {\n        listenOptions.UseHttps();  // HTTPS\n    });\n});</code></pre>',
+			},
+			{
+				q: 'What is IIS?',
+				a: '<b><u>IIS (Internet Information Services)</u></b> is a <u>Windows web server</u> for hosting ASP.NET apps.<br/><br/><b>Key Points:</b><br/>• Windows-only<br/>• Supports in-process and out-of-process hosting<br/>• In-process: runs inside IIS worker process (faster)<br/>• Out-of-process: IIS proxies to Kestrel',
+			},
+			{
+				q: 'What is Swagger?',
+				a: '<b><u>Swagger</u></b> provides <u>API documentation</u> with interactive UI.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs\nbuilder.Services.AddEndpointsApiExplorer();\nbuilder.Services.AddSwaggerGen();\n\nif (app.Environment.IsDevelopment())\n{\n    app.UseSwagger();\n    app.UseSwaggerUI();  // Visit /swagger\n}</code></pre>',
+			},
+			{
+				q: 'What is API Versioning?',
+				a: '<b><u>API Versioning</u></b> <u>supports multiple API versions</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Install: Asp.Versioning.Mvc\nbuilder.Services.AddApiVersioning(options =>\n{\n    options.DefaultApiVersion = new ApiVersion(1, 0);\n    options.ReportApiVersions = true;\n});\n\n[ApiVersion("1.0")]\n[Route("api/v{version:apiVersion}/[controller]")]\npublic class UsersV1Controller : ControllerBase { }\n\n[ApiVersion("2.0")]\n[Route("api/v{version:apiVersion}/[controller]")]\npublic class UsersV2Controller : ControllerBase { }</code></pre>',
+			},
+			// === ADVANCED ===
+			{
+				q: 'What are Minimal APIs?',
+				a: '<b><u>Minimal APIs</u></b> (.NET 6+) allow building APIs <u>without controllers</u> using lambda expressions.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.MapGet("/users", () => new[] { "John", "Jane" });\n\napp.MapGet("/users/{id}", (int id) => $"User {id}");\n\napp.MapPost("/users", (User user) => Results.Created($"/users/{user.Id}", user));\n\napp.MapDelete("/users/{id}", (int id) => Results.NoContent());\n\napp.Run();</code></pre>',
+			},
+			{
+				q: 'What is Background Service?',
+				a: '<b><u>Background Service</u></b> runs <u>long-running tasks</u> in the background using IHostedService.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class EmailQueueService : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken token)\n    {\n        while (!token.IsCancellationRequested)\n        {\n            await ProcessEmailQueueAsync();\n            await Task.Delay(TimeSpan.FromMinutes(1), token);\n        }\n    }\n}\n\n// Register\nbuilder.Services.AddHostedService&lt;EmailQueueService&gt;();</code></pre>',
+			},
+			{
+				q: 'What are Health Checks?',
+				a: '<b><u>Health Checks</u></b> monitor API and dependency health (DB, Redis, etc.).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs\nbuilder.Services.AddHealthChecks()\n    .AddSqlServer(connectionString)\n    .AddRedis(redisConnection);\n\napp.MapHealthChecks("/health");\n\n// Custom health check\npublic class ApiHealthCheck : IHealthCheck\n{\n    public Task&lt;HealthCheckResult&gt; CheckHealthAsync(...)\n    {\n        return Task.FromResult(HealthCheckResult.Healthy());\n    }\n}</code></pre>',
+			},
+			{
+				q: 'What is SignalR?',
+				a: '<b><u>SignalR</u></b> enables <u>real-time communication</u> (WebSockets, Server-Sent Events).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Hub\npublic class ChatHub : Hub\n{\n    public async Task SendMessage(string user, string message)\n    {\n        await Clients.All.SendAsync("ReceiveMessage", user, message);\n    }\n}\n\n// Program.cs\nbuilder.Services.AddSignalR();\napp.MapHub&lt;ChatHub&gt;("/chatHub");\n\n// Client (JavaScript)\nconnection.invoke("SendMessage", "John", "Hello!");</code></pre>',
+			},
+			{
+				q: 'What is Unit Testing?',
+				a: '<b><u>Unit Testing</u></b> in .NET uses <u>xUnit</u> (or NUnit, MSTest).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class CalculatorTests\n{\n    [Fact]\n    public void Add_ReturnsSum()\n    {\n        var calc = new Calculator();\n        var result = calc.Add(2, 3);\n        Assert.Equal(5, result);\n    }\n    \n    [Theory]\n    [InlineData(1, 2, 3)]\n    [InlineData(5, 5, 10)]\n    public void Add_MultipleInputs(int a, int b, int expected)\n    {\n        Assert.Equal(expected, new Calculator().Add(a, b));\n    }\n}</code></pre>',
+			},
+		]
+	}
+];
+
+const totalQuestions = topics.reduce((sum, topic) => sum + topic.questions.length, 0);
+---
+
+<Layout title="ASP.NET Core Web API Quick Reference - .NET Developer Guide">
+	<div class="max-w-4xl mx-auto px-4 py-12">
+		<!-- Header -->
+		<div class="mb-12">
+			<div class="flex items-center gap-3 mb-4">
+				<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center text-2xl">
+					🌐
+				</div>
+				<h1 class="text-4xl font-bold text-gray-900">ASP.NET Core Web API</h1>
+				<span class="ml-3 px-3 py-1 bg-pink-100 text-pink-700 rounded-full text-sm font-medium">{totalQuestions} Questions</span>
+			</div>
+			<p class="text-gray-600 text-lg">
+				Build modern RESTful APIs with ASP.NET Core - middleware, DI, authentication, and best practices.
+			</p>
+		</div>
+
+		<!-- Topics -->
+		<div class="space-y-8">
+			{topics.map((topic) => (
+				<div class="bg-white/70 backdrop-blur-sm rounded-xl border border-purple-100 overflow-hidden shadow-sm">
+					<div class="bg-gradient-to-r from-pink-50 to-rose-50 px-6 py-4 border-b border-gray-200">
+						<h2 class="text-xl font-semibold text-gray-900">{topic.title}</h2>
+					</div>
+					<div class="divide-y divide-gray-100">
+						{topic.questions.map((qa) => (
+							<div class="p-6">
+								<h3 class="text-pink-700 font-medium mb-3 flex items-start gap-2">
+									<span class="text-pink-600 mt-1">Q:</span>
+									{qa.q}
+								</h3>
+								<p class="text-gray-700 pl-6">
+									<span class="text-rose-600 font-medium">A:</span>{" "}
+									<span set:html={qa.a} />
+								</p>
+							</div>
+						))}
+					</div>
+				</div>
+			))}
+		</div>
+
+		<!-- Navigation -->
+		<div class="mt-12 flex justify-between">
+			<a href="/sql" class="text-pink-600 hover:text-pink-700 flex items-center gap-2">
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+				</svg>
+				Previous: SQL
+			</a>
+			<a href="/" class="text-pink-600 hover:text-pink-700 flex items-center gap-2">
+				Back to Home
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+				</svg>
+			</a>
+		</div>
+	</div>
+</Layout>

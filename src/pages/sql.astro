@@ -1,0 +1,287 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const topics = [
+	{
+		title: 'SQL Quick Reference',
+		questions: [
+			// === FUNDAMENTALS ===
+			{
+				q: 'What is SQL?',
+				a: '<b><u>SQL (Structured Query Language)</u></b> is used to <u>store, retrieve, update, and manage data</u> in relational databases like SQL Server, MySQL, PostgreSQL.<br/><br/><b>Command Types:</b><br/>• <b>DDL</b> → CREATE, ALTER, DROP<br/>• <b>DML</b> → SELECT, INSERT, UPDATE, DELETE<br/>• <b>DCL</b> → GRANT, REVOKE<br/>• <b>TCL</b> → COMMIT, ROLLBACK',
+			},
+			{
+				q: 'What is SELECT Query?',
+				a: '<b><u>SELECT</u></b> <u>retrieves data</u> from a table.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Get all columns\nSELECT * FROM Employees;\n\n-- Get specific columns\nSELECT Name, Salary FROM Employees;\n\n-- With alias\nSELECT Name AS EmployeeName, Salary AS MonthlySalary FROM Employees;</code></pre>',
+			},
+			{
+				q: 'What is WHERE Clause?',
+				a: '<b><u>WHERE</u></b> <u>filters records</u> based on conditions.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>SELECT * FROM Employees WHERE Salary > 50000;\n\nSELECT * FROM Employees WHERE Department = \'IT\' AND Age >= 25;\n\nSELECT * FROM Employees WHERE Name LIKE \'J%\';  -- Starts with J</code></pre>',
+			},
+			{
+				q: 'What is INSERT Statement?',
+				a: '<b><u>INSERT</u></b> <u>adds new records</u> to a table.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Single row\nINSERT INTO Employees (Name, Age, Salary)\nVALUES (\'John\', 30, 60000);\n\n-- Multiple rows\nINSERT INTO Employees (Name, Age, Salary)\nVALUES (\'Jane\', 25, 55000),\n       (\'Bob\', 35, 70000);</code></pre>',
+			},
+			{
+				q: 'What is UPDATE Statement?',
+				a: '<b><u>UPDATE</u></b> <u>modifies existing records</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Update single record\nUPDATE Employees\nSET Salary = 70000\nWHERE Id = 1;\n\n-- Update multiple columns\nUPDATE Employees\nSET Salary = Salary * 1.1, UpdatedDate = GETDATE()\nWHERE Department = \'IT\';</code></pre>',
+			},
+			{
+				q: 'What is DELETE Statement?',
+				a: '<b><u>DELETE</u></b> <u>removes records</u> from a table.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Delete specific record\nDELETE FROM Employees WHERE Id = 1;\n\n-- Delete with condition\nDELETE FROM Employees WHERE Status = \'Inactive\';\n\n-- Delete all (careful!)\nDELETE FROM Employees;</code></pre>',
+			},
+			{
+				q: 'What is the difference between TRUNCATE and DELETE?',
+				a: '<b><u>DELETE</u></b> → Can use WHERE, can rollback, triggers fire<br/><b><u>TRUNCATE</u></b> → Faster, resets identity, minimal logging<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- DELETE - can rollback, slower\nDELETE FROM Employees WHERE Status = \'Inactive\';\n\n-- TRUNCATE - cannot rollback, faster, removes ALL\nTRUNCATE TABLE Logs;</code></pre>',
+			},
+			// === CONSTRAINTS ===
+			{
+				q: 'What is PRIMARY KEY?',
+				a: '<b><u>PRIMARY KEY</u></b> <u>uniquely identifies</u> each record. Cannot be NULL.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>CREATE TABLE Employees (\n    Id INT PRIMARY KEY,\n    Name VARCHAR(50)\n);\n\n-- Or with constraint name\nCONSTRAINT PK_Employees PRIMARY KEY (Id)</code></pre>',
+			},
+			{
+				q: 'What is FOREIGN KEY?',
+				a: '<b><u>FOREIGN KEY</u></b> creates <u>relationship between tables</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>CREATE TABLE Orders (\n    OrderId INT PRIMARY KEY,\n    EmployeeId INT,\n    FOREIGN KEY (EmployeeId) REFERENCES Employees(Id)\n);\n\n-- With ON DELETE CASCADE\nFOREIGN KEY (EmployeeId) REFERENCES Employees(Id) ON DELETE CASCADE</code></pre>',
+			},
+			{
+				q: 'What is IDENTITY Column?',
+				a: '<b><u>IDENTITY</u></b> <u>auto-increments</u> values automatically.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>CREATE TABLE Employees (\n    Id INT IDENTITY(1,1) PRIMARY KEY,  -- Start at 1, increment by 1\n    Name VARCHAR(50)\n);\n\n-- Insert without specifying Id\nINSERT INTO Employees (Name) VALUES (\'John\');  -- Id = 1 auto</code></pre>',
+			},
+			{
+				q: 'What is NOT NULL Constraint?',
+				a: '<b><u>NOT NULL</u></b> <u>prevents null values</u> in a column.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>CREATE TABLE Employees (\n    Id INT PRIMARY KEY,\n    Name VARCHAR(50) NOT NULL,\n    Email VARCHAR(100) NOT NULL\n);</code></pre>',
+			},
+			{
+				q: 'What is UNIQUE Constraint?',
+				a: '<b><u>UNIQUE</u></b> <u>ensures unique values</u> in a column (allows one NULL).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>CREATE TABLE Employees (\n    Id INT PRIMARY KEY,\n    Email VARCHAR(100) UNIQUE\n);\n\n-- Composite unique\nCONSTRAINT UQ_Employee_Email UNIQUE (Email)</code></pre>',
+			},
+			{
+				q: 'What is DEFAULT Constraint?',
+				a: '<b><u>DEFAULT</u></b> <u>sets default value</u> when not provided.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>CREATE TABLE Employees (\n    Id INT PRIMARY KEY,\n    Status BIT DEFAULT 1,\n    CreatedDate DATETIME DEFAULT GETDATE()\n);</code></pre>',
+			},
+			{
+				q: 'What is CHECK Constraint?',
+				a: '<b><u>CHECK</u></b> <u>validates data</u> against a condition.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>CREATE TABLE Employees (\n    Id INT PRIMARY KEY,\n    Age INT CHECK (Age >= 18),\n    Salary DECIMAL CHECK (Salary > 0)\n);</code></pre>',
+			},
+			// === SORTING & GROUPING ===
+			{
+				q: 'What is ORDER BY?',
+				a: '<b><u>ORDER BY</u></b> <u>sorts result set</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Ascending (default)\nSELECT * FROM Employees ORDER BY Name;\n\n-- Descending\nSELECT * FROM Employees ORDER BY Salary DESC;\n\n-- Multiple columns\nSELECT * FROM Employees ORDER BY Department, Salary DESC;</code></pre>',
+			},
+			{
+				q: 'What is GROUP BY?',
+				a: '<b><u>GROUP BY</u></b> <u>groups records</u> for aggregation.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>SELECT DepartmentId, COUNT(*) AS EmpCount\nFROM Employees\nGROUP BY DepartmentId;\n\nSELECT Department, AVG(Salary) AS AvgSalary\nFROM Employees\nGROUP BY Department;</code></pre>',
+			},
+			{
+				q: 'What is HAVING Clause?',
+				a: '<b><u>HAVING</u></b> <u>filters grouped results</u> (used with GROUP BY).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>SELECT DepartmentId, COUNT(*) AS EmpCount\nFROM Employees\nGROUP BY DepartmentId\nHAVING COUNT(*) > 5;\n\n-- WHERE vs HAVING\n-- WHERE: filters BEFORE grouping\n-- HAVING: filters AFTER grouping</code></pre>',
+			},
+			{
+				q: 'What are Aggregate Functions?',
+				a: '<b><u>Aggregate Functions</u></b> perform <u>calculations on data</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>SELECT \n    COUNT(*) AS TotalEmployees,\n    SUM(Salary) AS TotalSalary,\n    AVG(Salary) AS AvgSalary,\n    MIN(Salary) AS MinSalary,\n    MAX(Salary) AS MaxSalary\nFROM Employees;</code></pre>',
+			},
+			// === JOINS ===
+			{
+				q: 'What is INNER JOIN?',
+				a: '<b><u>INNER JOIN</u></b> returns only <u>matching records</u> from both tables.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>SELECT e.Name, d.DepartmentName\nFROM Employees e\nINNER JOIN Departments d ON e.DepartmentId = d.Id;</code></pre>',
+			},
+			{
+				q: 'What is LEFT JOIN?',
+				a: '<b><u>LEFT JOIN</u></b> returns <u>all left table records</u> + matching right.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>SELECT e.Name, d.DepartmentName\nFROM Employees e\nLEFT JOIN Departments d ON e.DepartmentId = d.Id;\n\n-- Returns all employees even without department</code></pre>',
+			},
+			{
+				q: 'What is RIGHT JOIN?',
+				a: '<b><u>RIGHT JOIN</u></b> returns <u>all right table records</u> + matching left.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>SELECT e.Name, d.DepartmentName\nFROM Employees e\nRIGHT JOIN Departments d ON e.DepartmentId = d.Id;\n\n-- Returns all departments even without employees</code></pre>',
+			},
+			{
+				q: 'What is FULL OUTER JOIN?',
+				a: '<b><u>FULL OUTER JOIN</u></b> returns <u>all records from both tables</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>SELECT e.Name, d.DepartmentName\nFROM Employees e\nFULL OUTER JOIN Departments d ON e.DepartmentId = d.Id;\n\n-- Returns all employees AND all departments</code></pre>',
+			},
+			// === SUBQUERIES ===
+			{
+				q: 'What is a Subquery?',
+				a: '<b><u>Subquery</u></b> is a <u>query inside another query</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Find employees with above-average salary\nSELECT * FROM Employees\nWHERE Salary > (SELECT AVG(Salary) FROM Employees);\n\n-- IN subquery\nSELECT * FROM Employees\nWHERE DepartmentId IN (SELECT Id FROM Departments WHERE Name = \'IT\');</code></pre>',
+			},
+			{
+				q: 'What is EXISTS?',
+				a: '<b><u>EXISTS</u></b> <u>checks if records exist</u> in subquery (faster than IN for large datasets).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Find employees who have orders\nSELECT * FROM Employees e\nWHERE EXISTS (\n    SELECT 1 FROM Orders o WHERE o.EmployeeId = e.Id\n);</code></pre>',
+			},
+			// === STORED PROCEDURES ===
+			{
+				q: 'What is a Stored Procedure?',
+				a: '<b><u>Stored Procedure</u></b> is <u>reusable SQL logic</u> stored in database.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>CREATE PROCEDURE GetEmployees\nAS\nBEGIN\n    SELECT * FROM Employees;\nEND\n\n-- Execute\nEXEC GetEmployees;</code></pre>',
+			},
+			{
+				q: 'What is Stored Procedure with Parameters?',
+				a: '<b><u>Parameterized SP</u></b> accepts <u>input values</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>CREATE PROCEDURE GetEmployeeById\n    @EmpId INT\nAS\nBEGIN\n    SELECT * FROM Employees WHERE Id = @EmpId;\nEND\n\n-- Execute\nEXEC GetEmployeeById @EmpId = 1;</code></pre>',
+			},
+			// === TRANSACTIONS ===
+			{
+				q: 'What are Transactions?',
+				a: '<b><u>Transactions</u></b> ensure <u>atomic operations</u> (all succeed or all rollback).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>BEGIN TRANSACTION;\n\nUPDATE Accounts SET Balance = Balance - 100 WHERE Id = 1;\nUPDATE Accounts SET Balance = Balance + 100 WHERE Id = 2;\n\n-- If successful\nCOMMIT;\n\n-- If error\nROLLBACK;</code></pre>',
+			},
+			// === INDEXES ===
+			{
+				q: 'What is an Index?',
+				a: '<b><u>Index</u></b> <u>improves query performance</u> by creating a lookup structure.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Create index\nCREATE INDEX IX_Employees_Salary\nON Employees(Salary);\n\n-- Composite index\nCREATE INDEX IX_Employees_Dept_Salary\nON Employees(DepartmentId, Salary);</code></pre>',
+			},
+			{
+				q: 'What is Clustered vs Non-Clustered Index?',
+				a: '<b><u>Clustered</u></b> → Sorts table physically (1 per table)<br/><b><u>Non-Clustered</u></b> → Separate structure pointing to data (many per table)<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Clustered (usually PK)\nCREATE CLUSTERED INDEX IX_Employees_Id ON Employees(Id);\n\n-- Non-Clustered\nCREATE NONCLUSTERED INDEX IX_Employees_Email ON Employees(Email);</code></pre>',
+			},
+			// === VIEWS ===
+			{
+				q: 'What is a View?',
+				a: '<b><u>View</u></b> is a <u>virtual table</u> based on a query.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>CREATE VIEW vw_EmployeeDetails\nAS\nSELECT e.Name, e.Salary, d.DepartmentName\nFROM Employees e\nJOIN Departments d ON e.DepartmentId = d.Id;\n\n-- Use like a table\nSELECT * FROM vw_EmployeeDetails;</code></pre>',
+			},
+			// === CTE ===
+			{
+				q: 'What is CTE (Common Table Expression)?',
+				a: '<b><u>CTE</u></b> is a <u>temporary result set</u> for a single query.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>WITH HighSalaryEmployees AS (\n    SELECT * FROM Employees WHERE Salary > 50000\n)\nSELECT * FROM HighSalaryEmployees\nWHERE Department = \'IT\';\n\n-- Recursive CTE for hierarchies</code></pre>',
+			},
+			// === MERGE ===
+			{
+				q: 'What is MERGE Statement?',
+				a: '<b><u>MERGE</u></b> performs <u>INSERT/UPDATE/DELETE in one query</u> (upsert).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>MERGE INTO Target t\nUSING Source s ON t.Id = s.Id\nWHEN MATCHED THEN \n    UPDATE SET t.Name = s.Name\nWHEN NOT MATCHED THEN \n    INSERT (Id, Name) VALUES (s.Id, s.Name)\nWHEN NOT MATCHED BY SOURCE THEN\n    DELETE;</code></pre>',
+			},
+			// === SECURITY ===
+			{
+				q: 'What is SQL Injection and how to prevent it?',
+				a: '<b><u>SQL Injection</u></b> is an attack via malicious input. <u>Prevent with parameterized queries</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- VULNERABLE (never do this!)\n"SELECT * FROM Users WHERE Email = \'input\'"\n\n-- SAFE - Parameterized query\nSELECT * FROM Users WHERE Email = @Email;\n\n-- In C#\ncommand.Parameters.AddWithValue("@Email", email);</code></pre>',
+			},
+			// === PAGINATION ===
+			{
+				q: 'How to do Pagination in SQL?',
+				a: '<b><u>Pagination</u></b> uses <u>OFFSET and FETCH</u> (SQL Server 2012+).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Page 2 (items 11-20)\nSELECT * FROM Employees\nORDER BY Id\nOFFSET 10 ROWS FETCH NEXT 10 ROWS ONLY;\n\n-- Dynamic pagination\nOFFSET (@Page - 1) * @PageSize ROWS\nFETCH NEXT @PageSize ROWS ONLY;</code></pre>',
+			},
+			// === REAL PROJECT PATTERNS ===
+			{
+				q: 'What is Soft Delete pattern?',
+				a: '<b><u>Soft Delete</u></b> marks records as deleted instead of removing them.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Add IsDeleted column\nALTER TABLE Employees ADD IsDeleted BIT DEFAULT 0;\n\n-- Soft delete\nUPDATE Employees SET IsDeleted = 1 WHERE Id = 1;\n\n-- Query active records\nSELECT * FROM Employees WHERE IsDeleted = 0;</code></pre>',
+			},
+			{
+				q: 'What are Audit Columns?',
+				a: '<b><u>Audit Columns</u></b> track <u>who/when created or modified</u> records.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>CREATE TABLE Employees (\n    Id INT PRIMARY KEY IDENTITY,\n    Name VARCHAR(50),\n    CreatedDate DATETIME DEFAULT GETDATE(),\n    CreatedBy VARCHAR(50),\n    UpdatedDate DATETIME,\n    UpdatedBy VARCHAR(50)\n);</code></pre>',
+			},
+			// === EF CORE MAPPING ===
+			{
+				q: 'How does EF Core map to SQL?',
+				a: '<b><u>EF Core Entity</u></b> maps to <u>SQL Table</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// C# Entity\npublic class Employee\n{\n    public int Id { get; set; }\n    public string Name { get; set; }\n}\n\n-- SQL Table\nCREATE TABLE Employees (\n    Id INT PRIMARY KEY IDENTITY,\n    Name VARCHAR(50)\n);</code></pre>',
+			},
+			{
+				q: 'What is LINQ to SQL comparison?',
+				a: '<b><u>LINQ translates to SQL</u></b>:<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// LINQ\nvar emp = context.Employees\n    .Where(e => e.Salary > 50000)\n    .OrderBy(e => e.Name)\n    .ToList();\n\n-- Generated SQL\nSELECT * FROM Employees\nWHERE Salary > 50000\nORDER BY Name;</code></pre>',
+			},
+			{
+				q: 'How is SQL used with Web API?',
+				a: '<b><u>SQL in Web API:</u></b><br/><br/>• <b>CRUD operations</b> → Basic insert/update/delete<br/>• <b>JOINs</b> → Reports and listings<br/>• <b>Stored Procedures</b> → Complex business logic<br/>• <b>Transactions</b> → Financial operations<br/>• <b>Pagination</b> → Large data sets<br/>• <b>Indexes</b> → Performance optimization',
+			},
+			// === WINDOW FUNCTIONS ===
+			{
+				q: 'What are Window Functions?',
+				a: '<b><u>Window Functions</u></b> perform <u>calculations across related rows</u> without grouping.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>SELECT Name, Salary, Department,\n    ROW_NUMBER() OVER (PARTITION BY Department ORDER BY Salary DESC) AS RowNum,\n    RANK() OVER (PARTITION BY Department ORDER BY Salary DESC) AS Rank,\n    SUM(Salary) OVER (PARTITION BY Department) AS DeptTotal\nFROM Employees;</code></pre>',
+			},
+			{
+				q: 'What is the difference between ROW_NUMBER, RANK, and DENSE_RANK?',
+				a: '<b><u>ROW_NUMBER</u></b> → Unique sequential numbers<br/><b><u>RANK</u></b> → Same rank for ties, skips next<br/><b><u>DENSE_RANK</u></b> → Same rank for ties, no skip<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Salaries: 100, 100, 90\n-- ROW_NUMBER: 1, 2, 3\n-- RANK:       1, 1, 3 (skips 2)\n-- DENSE_RANK: 1, 1, 2 (no skip)</code></pre>',
+			},
+			{
+				q: 'What are LAG and LEAD functions?',
+				a: '<b><u>LAG</u></b> → Access <u>previous row</u> value<br/><b><u>LEAD</u></b> → Access <u>next row</u> value<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>SELECT OrderDate, Amount,\n    LAG(Amount) OVER (ORDER BY OrderDate) AS PreviousAmount,\n    LEAD(Amount) OVER (ORDER BY OrderDate) AS NextAmount,\n    Amount - LAG(Amount) OVER (ORDER BY OrderDate) AS Difference\nFROM Orders;</code></pre>',
+			},
+			// === RECURSIVE CTE ===
+			{
+				q: 'What is Recursive CTE?',
+				a: '<b><u>Recursive CTE</u></b> references itself to handle <u>hierarchical data</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>WITH EmployeeHierarchy AS (\n    -- Anchor: top-level (CEO)\n    SELECT Id, Name, ManagerId, 0 AS Level\n    FROM Employees WHERE ManagerId IS NULL\n    \n    UNION ALL\n    \n    -- Recursive: employees under each manager\n    SELECT e.Id, e.Name, e.ManagerId, h.Level + 1\n    FROM Employees e\n    INNER JOIN EmployeeHierarchy h ON e.ManagerId = h.Id\n)\nSELECT * FROM EmployeeHierarchy;</code></pre>',
+			},
+			// === SET OPERATIONS ===
+			{
+				q: 'What is UNION and UNION ALL?',
+				a: '<b><u>UNION</u></b> → Combines results, <u>removes duplicates</u><br/><b><u>UNION ALL</u></b> → Combines results, <u>keeps duplicates</u> (faster)<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Remove duplicates\nSELECT Name FROM Employees\nUNION\nSELECT Name FROM Contractors;\n\n-- Keep duplicates (faster)\nSELECT Name FROM Employees\nUNION ALL\nSELECT Name FROM Contractors;</code></pre>',
+			},
+			{
+				q: 'What are INTERSECT and EXCEPT?',
+				a: '<b><u>INTERSECT</u></b> → Returns rows in <u>both queries</u><br/><b><u>EXCEPT</u></b> → Returns rows in <u>first but not second</u><br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Common in both\nSELECT ProductId FROM Orders2023\nINTERSECT\nSELECT ProductId FROM Orders2024;\n\n-- In 2023 but not 2024\nSELECT ProductId FROM Orders2023\nEXCEPT\nSELECT ProductId FROM Orders2024;</code></pre>',
+			},
+			// === TEMPORARY TABLES ===
+			{
+				q: 'What are Temporary Tables?',
+				a: '<b><u>Temp Tables</u></b> store data <u>temporarily</u> during a session.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Local temp table (# prefix) - current session only\nCREATE TABLE #TempEmployees (\n    Id INT, Name VARCHAR(50)\n);\n\n-- Global temp table (## prefix) - all sessions\nCREATE TABLE ##GlobalTemp (Id INT);\n\n-- Table variable\nDECLARE @TempTable TABLE (Id INT, Name VARCHAR(50));</code></pre>',
+			},
+			// === EXECUTION PLANS ===
+			{
+				q: 'What is an Execution Plan?',
+				a: '<b><u>Execution Plan</u></b> shows <u>how SQL Server executes a query</u>.<br/><br/><b>Key things to look for:</b><br/>• <b>Table Scan</b> → Missing index<br/>• <b>Index Seek</b> → Good, using index<br/>• <b>Key Lookup</b> → Consider covering index<br/>• <b>Sort</b> → Consider index with ORDER BY columns<br/>• <b>High Cost %</b> → Focus optimization here',
+			},
+			{
+				q: 'How to view Execution Plan?',
+				a: '<b><u>View Execution Plan</u></b> in SSMS:<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- Estimated plan (Ctrl+L)\nSET SHOWPLAN_TEXT ON;\nGO\nSELECT * FROM Employees;\n\n-- Actual plan (Ctrl+M, then run)\n-- Shows actual row counts vs estimated</code></pre>',
+			},
+			{
+				q: 'What is COALESCE and ISNULL?',
+				a: '<b><u>COALESCE</u></b> → Returns <u>first non-null</u> value (ANSI standard)<br/><b><u>ISNULL</u></b> → Replaces NULL with specified value (SQL Server)<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>-- ISNULL - two arguments only\nSELECT ISNULL(MiddleName, \'N/A\') FROM Employees;\n\n-- COALESCE - multiple arguments\nSELECT COALESCE(Phone, Mobile, Email, \'No Contact\') FROM Employees;</code></pre>',
+			},
+		]
+	}
+];
+
+const totalQuestions = topics.reduce((sum, topic) => sum + topic.questions.length, 0);
+---
+
+<Layout title="SQL Quick Reference - .NET Developer Guide">
+	<div class="max-w-4xl mx-auto px-4 py-12">
+		<!-- Header -->
+		<div class="mb-12">
+			<div class="flex items-center gap-3 mb-4">
+				<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-2xl">
+					📊
+				</div>
+				<h1 class="text-4xl font-bold text-gray-900">SQL Quick Reference</h1>
+				<span class="ml-2 px-3 py-1 bg-blue-100 text-blue-700 text-sm font-medium rounded-full">{totalQuestions} Questions</span>
+			</div>
+			<p class="text-gray-600 text-lg">
+				Essential SQL concepts including queries, indexes, stored procedures, and performance optimization.
+			</p>
+		</div>
+
+		<!-- Topics -->
+		<div class="space-y-8">
+			{topics.map((topic) => (
+				<div class="bg-white/70 backdrop-blur-sm rounded-xl border border-purple-100 overflow-hidden shadow-sm">
+					<div class="bg-gradient-to-r from-blue-50 to-cyan-50 px-6 py-4 border-b border-gray-200">
+						<h2 class="text-xl font-semibold text-gray-900">{topic.title}</h2>
+					</div>
+					<div class="divide-y divide-gray-100">
+						{topic.questions.map((qa) => (
+							<div class="p-6">
+								<h3 class="text-blue-700 font-medium mb-3 flex items-start gap-2">
+									<span class="text-blue-600 mt-1">Q:</span>
+									{qa.q}
+								</h3>
+								<div class="text-gray-700 pl-6">
+									<span class="text-cyan-600 font-medium">A:</span> <span set:html={qa.a} />
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
+			))}
+		</div>
+
+		<!-- Navigation -->
+		<div class="mt-12 flex justify-between">
+			<a href="/linq" class="text-blue-600 hover:text-blue-700 flex items-center gap-2">
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+				</svg>
+				Previous: LINQ
+			</a>
+			<a href="/aspnet-core-webapi" class="text-blue-600 hover:text-blue-700 flex items-center gap-2">
+				Next: ASP.NET Core Web API
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+				</svg>
+			</a>
+		</div>
+	</div>
+</Layout>
