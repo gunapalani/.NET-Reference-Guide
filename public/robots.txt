@@ -1,0 +1,33 @@
+# Robots.txt for .NET Reference Guide
+# https://net-reference-guide.vercel.app
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://net-reference-guide.vercel.app/sitemap.xml
+
+# Crawl-delay (optional, be nice to crawlers)
+Crawl-delay: 1
+
+# Allow all major search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
+
+User-agent: Twitterbot
+Allow: /

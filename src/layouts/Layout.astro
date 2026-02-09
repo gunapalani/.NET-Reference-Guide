@@ -3,20 +3,83 @@ import "../styles/global.css";
 
 interface Props {
   title?: string;
+  description?: string;
+  keywords?: string;
 }
 
-const { title = ".NET Developer Reference Guide" } = Astro.props;
+const { 
+  title = "Gunasekaran Palani |.NET Developer Reference Guide | C#, ASP.NET Core, EF, LINQ, SQL", 
+  description = "Comprehensive .NET Developer Reference Guide covering C#, ASP.NET Core Web API, Entity Framework, LINQ, and SQL. Quick reference for interviews and daily development by Gunasekaran Palani.",
+  keywords = ""
+} = Astro.props;
+
+const siteUrl = "https://net-reference-guide.vercel.app";
+const defaultKeywords = "Gunasekaran Palani, .NET Reference Guide, C# Tutorial, ASP.NET Core, Entity Framework, LINQ, SQL, .NET Interview Questions, C# Interview Preparation, Web API, .NET Developer, Backend Developer, Microsoft .NET, C# Cheat Sheet, .NET Cheat Sheet, Software Engineer, Full Stack Developer";
+const finalKeywords = keywords ? `${keywords}, ${defaultKeywords}` : defaultKeywords;
+const ogImage = `${siteUrl}/images/og-image.png`;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Gunasekaran Palani" />
+    
+    <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    
+    <!-- Primary Meta Tags -->
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={description} />
+    <meta name="keywords" content={finalKeywords} />
+    <link rel="canonical" href={siteUrl} />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta name="robots" content="index, follow" />
+    <meta name="googlebot" content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={siteUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:site_name" content=".NET Reference Guide" />
+    <meta property="og:locale" content="en_US" />
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={siteUrl} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:creator" content="@gunaborncoder" />
+    
+    <!-- Additional SEO -->
+    <meta name="theme-color" content="#7c3aed" />
+    <meta name="msapplication-TileColor" content="#7c3aed" />
+    
+    <!-- Schema.org JSON-LD -->
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": ".NET Reference Guide",
+      "url": siteUrl,
+      "description": description,
+      "author": {
+        "@type": "Person",
+        "name": "Gunasekaran Palani",
+        "url": "https://gunapalani.github.io/"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Gunasekaran Palani"
+      }
+    })} />
   </head>
   <body
     class="bg-gradient-to-br from-purple-100 via-blue-100 to-indigo-200 text-gray-900 min-h-screen bg-fixed"
