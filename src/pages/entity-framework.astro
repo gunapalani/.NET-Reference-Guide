@@ -1,262 +1,366 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
 
 const topics = [
-	{
-		title: 'Entity Framework Core',
-		questions: [
-			// === FUNDAMENTALS ===
-			{
-				q: 'What is Entity Framework?',
-				a: '<b><u>Entity Framework</u></b> is an <u>ORM (Object-Relational Mapper)</u> for .NET that maps database tables to C# objects.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Instead of writing SQL\nvar user = context.Users.Find(1);\nuser.Name = "John";\ncontext.SaveChanges();  // Auto-generates UPDATE SQL</code></pre>',
-			},
-			{
-				q: 'What is the difference between EF Core and EF?',
-				a: '<b><u>EF Core</u></b> is the <u>lightweight, cross-platform</u> version of Entity Framework.<br/><br/><b>Key Differences:</b><br/>• EF Core: Cross-platform (.NET Core, .NET 5+)<br/>• EF 6: Windows only (.NET Framework)<br/>• EF Core: Better performance, modular<br/>• EF Core: No Model First, no EDMX designer',
-			},
-			{
-				q: 'How to include EF Core in a project?',
-				a: '<b><u>Install EF Core</u></b> via NuGet package manager.<br/><br/><b>Commands:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>dotnet add package Microsoft.EntityFrameworkCore\ndotnet add package Microsoft.EntityFrameworkCore.SqlServer\ndotnet add package Microsoft.EntityFrameworkCore.Tools</code></pre>',
-			},
-			{
-				q: 'What is DbContext?',
-				a: '<b><u>DbContext</u></b> <u>manages DB connection and tracks changes</u>. It\'s the main class for database operations.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class AppDbContext : DbContext\n{\n    public DbSet&lt;User&gt; Users { get; set; }\n    public DbSet&lt;Order&gt; Orders { get; set; }\n    \n    protected override void OnConfiguring(DbContextOptionsBuilder options)\n    {\n        options.UseSqlServer("connection-string");\n    }\n}</code></pre>',
-			},
-			{
-				q: 'What is DbSet?',
-				a: '<b><u>DbSet&lt;T&gt;</u></b> <u>represents a database table</u>. Each DbSet maps to one table.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class AppDbContext : DbContext\n{\n    public DbSet&lt;User&gt; Users { get; set; }     // → Users table\n    public DbSet&lt;Product&gt; Products { get; set; } // → Products table\n}\n\n// Query table\nvar users = context.Users.ToList();</code></pre>',
-			},
-			{
-				q: 'How does DbContext work?',
-				a: '<b><u>DbContext</u></b> <u>tracks changes</u> and generates SQL on SaveChanges().<br/><br/><b>Workflow:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// 1. Query (tracks entities)\nvar user = context.Users.Find(1);\n\n// 2. Modify (change tracker detects)\nuser.Name = "Updated";\n\n// 3. Save (generates UPDATE SQL)\ncontext.SaveChanges();</code></pre>',
-			},
-			{
-				q: 'What is DbContext lifetime?',
-				a: '<b><u>DbContext lifetime</u></b> should be <u>Scoped</u> (one per HTTP request).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Program.cs - Scoped by default\nbuilder.Services.AddDbContext&lt;AppDbContext&gt;(options =>\n    options.UseSqlServer(connectionString));\n\n// Don\'t use Singleton - causes concurrency issues\n// Don\'t use Transient - loses change tracking</code></pre>',
-			},
-			// === APPROACHES ===
-			{
-				q: 'What is Code First?',
-				a: '<b><u>Code First</u></b> creates <u>database from C# classes</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// 1. Create entity class\npublic class User\n{\n    public int Id { get; set; }\n    public string Name { get; set; }\n}\n\n// 2. Add to DbContext\npublic DbSet&lt;User&gt; Users { get; set; }\n\n// 3. Generate DB\n// dotnet ef migrations add InitialCreate\n// dotnet ef database update</code></pre>',
-			},
-			{
-				q: 'What is Database First?',
-				a: '<b><u>Database First</u></b> <u>generates code from existing database</u>.<br/><br/><b>Command:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>dotnet ef dbcontext scaffold \\\n  "Server=.;Database=MyDb;Trusted_Connection=True" \\\n  Microsoft.EntityFrameworkCore.SqlServer \\\n  -o Models</code></pre>',
-			},
-			{
-				q: 'What is Model First?',
-				a: '<b><u>Model First</u></b> designs model visually → generates database.<br/><br/><b>Note:</b> Model First with EDMX designer is <u>NOT supported in EF Core</u>. Only available in EF 6 (.NET Framework).<br/><br/><b>EF Core approaches:</b> Code First and Database First only.',
-			},
-			{
-				q: 'What are EF Core approaches?',
-				a: '<b><u>EF Core supports:</u></b><br/><br/>• <b>Code First</b> → Write C# classes → Generate database<br/>• <b>Database First</b> → Existing DB → Scaffold C# classes<br/><br/><b>Code First is recommended</b> for new projects (better version control, migrations).',
-			},
-			// === MIGRATIONS ===
-			{
-				q: 'What are Migrations?',
-				a: '<b><u>Migrations</u></b> <u>track and apply database schema changes</u>.<br/><br/><b>Workflow:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// 1. Change entity\npublic class User { public string Email { get; set; } }  // Added\n\n// 2. Create migration\ndotnet ef migrations add AddUserEmail\n\n// 3. Apply to database\ndotnet ef database update</code></pre>',
-			},
-			{
-				q: 'What are Migration commands?',
-				a: '<b><u>Migration Commands:</u></b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code># Create migration\ndotnet ef migrations add MigrationName\n\n# Apply migrations\ndotnet ef database update\n\n# Remove last migration (if not applied)\ndotnet ef migrations remove\n\n# Generate SQL script\ndotnet ef migrations script\n\n# List migrations\ndotnet ef migrations list</code></pre>',
-			},
-			{
-				q: 'How to release database changes?',
-				a: '<b><u>Database Release</u></b> uses migrations for production deployments.<br/><br/><b>Options:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code># 1. Generate SQL script (recommended for production)\ndotnet ef migrations script -o script.sql\n\n# 2. Apply at runtime\ncontext.Database.Migrate();\n\n# 3. EF Core Bundle (self-contained executable)\ndotnet ef migrations bundle</code></pre>',
-			},
-			// === CONFIGURATION ===
-			{
-				q: 'What is Fluent API?',
-				a: '<b><u>Fluent API</u></b> <u>configures model via code</u> in OnModelCreating. Overrides Data Annotations.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>protected override void OnModelCreating(ModelBuilder modelBuilder)\n{\n    modelBuilder.Entity&lt;User&gt;(entity =>\n    {\n        entity.ToTable("Users");\n        entity.HasKey(u => u.Id);\n        entity.Property(u => u.Name).HasMaxLength(100).IsRequired();\n        entity.HasIndex(u => u.Email).IsUnique();\n    });\n}</code></pre>',
-			},
-			{
-				q: 'What are Data Annotations?',
-				a: '<b><u>Data Annotations</u></b> are <u>attributes for validation and mapping</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class User\n{\n    [Key]\n    public int Id { get; set; }\n    \n    [Required]\n    [MaxLength(100)]\n    public string Name { get; set; }\n    \n    [Column("user_email")]\n    public string Email { get; set; }\n    \n    [NotMapped]  // Ignore this property\n    public string FullName => $"{FirstName} {LastName}";\n}</code></pre>',
-			},
-			{
-				q: 'What is Fluent Design?',
-				a: '<b><u>Fluent Design</u></b> is a <u>method chaining pattern</u> for readable configuration.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>modelBuilder.Entity&lt;Order&gt;()\n    .HasOne(o => o.User)        // Chain method 1\n    .WithMany(u => u.Orders)    // Chain method 2\n    .HasForeignKey(o => o.UserId)  // Chain method 3\n    .OnDelete(DeleteBehavior.Cascade);  // Chain method 4</code></pre>',
-			},
-			// === KEYS & RELATIONSHIPS ===
-			{
-				q: 'What is Primary Key?',
-				a: '<b><u>Primary Key</u></b> is a <u>unique identifier</u> for each row.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class User\n{\n    public int Id { get; set; }  // Convention: Id or UserId = PK\n}\n\n// Or explicit\n[Key]\npublic int UserId { get; set; }\n\n// Fluent API\nmodelBuilder.Entity&lt;User&gt;().HasKey(u => u.UserId);</code></pre>',
-			},
-			{
-				q: 'What is Composite Key?',
-				a: '<b><u>Composite Key</u></b> uses <u>multiple columns as primary key</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Join table example\npublic class OrderProduct\n{\n    public int OrderId { get; set; }\n    public int ProductId { get; set; }\n}\n\n// Fluent API (required for composite keys)\nmodelBuilder.Entity&lt;OrderProduct&gt;()\n    .HasKey(op => new { op.OrderId, op.ProductId });</code></pre>',
-			},
-			{
-				q: 'What is Foreign Key?',
-				a: '<b><u>Foreign Key</u></b> creates a <u>relation between tables</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class Order\n{\n    public int Id { get; set; }\n    \n    public int UserId { get; set; }  // FK\n    public User User { get; set; }   // Navigation property\n}\n\npublic class User\n{\n    public int Id { get; set; }\n    public ICollection&lt;Order&gt; Orders { get; set; }  // Reverse nav\n}</code></pre>',
-			},
-			{
-				q: 'What is Cascade Delete?',
-				a: '<b><u>Cascade Delete</u></b> <u>auto-deletes related records</u> when parent is deleted.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>modelBuilder.Entity&lt;Order&gt;()\n    .HasOne(o => o.User)\n    .WithMany(u => u.Orders)\n    .OnDelete(DeleteBehavior.Cascade);  // Delete orders when user deleted\n\n// Options: Cascade, Restrict, SetNull, NoAction</code></pre>',
-			},
-			// === LOADING STRATEGIES ===
-			{
-				q: 'What is Tracking?',
-				a: '<b><u>Tracking</u></b> means <u>EF monitors entity changes</u> for SaveChanges().<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var user = context.Users.Find(1);  // Tracked\nuser.Name = "Updated";              // Change detected\ncontext.SaveChanges();              // UPDATE generated\n\n// Check tracking state\nvar state = context.Entry(user).State;  // Modified</code></pre>',
-			},
-			{
-				q: 'What is NoTracking?',
-				a: '<b><u>AsNoTracking()</u></b> <u>improves read performance</u> by skipping change tracking.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Read-only query (faster)\nvar users = context.Users\n    .AsNoTracking()\n    .ToList();\n\n// Global setting\ncontext.ChangeTracker.QueryTrackingBehavior = \n    QueryTrackingBehavior.NoTracking;</code></pre>',
-			},
-			{
-				q: 'What is Lazy Loading?',
-				a: '<b><u>Lazy Loading</u></b> <u>loads related data on demand</u> when navigation property is accessed.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Enable (requires proxies package)\nbuilder.Services.AddDbContext&lt;AppDbContext&gt;(options =>\n    options.UseLazyLoadingProxies().UseSqlServer(conn));\n\n// Navigation must be virtual\npublic virtual ICollection&lt;Order&gt; Orders { get; set; }\n\n// Access triggers query\nvar orders = user.Orders;  // SELECT from Orders WHERE UserId = @id</code></pre>',
-			},
-			{
-				q: 'What is Eager Loading?',
-				a: '<b><u>Eager Loading</u></b> <u>loads related data upfront</u> using Include().<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Single level\nvar users = context.Users\n    .Include(u => u.Orders)\n    .ToList();\n\n// Nested\nvar users = context.Users\n    .Include(u => u.Orders)\n        .ThenInclude(o => o.Products)\n    .ToList();</code></pre>',
-			},
-			{
-				q: 'What is Explicit Loading?',
-				a: '<b><u>Explicit Loading</u></b> <u>manually loads</u> navigation properties when needed.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var user = context.Users.Find(1);\n\n// Load related data explicitly\ncontext.Entry(user)\n    .Collection(u => u.Orders)\n    .Load();\n\n// For single navigation\ncontext.Entry(order)\n    .Reference(o => o.User)\n    .Load();</code></pre>',
-			},
-			// === PATTERNS ===
-			{
-				q: 'What is Repository Pattern?',
-				a: '<b><u>Repository Pattern</u></b> <u>abstracts database access logic</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public interface IRepository&lt;T&gt;\n{\n    Task&lt;T&gt; GetByIdAsync(int id);\n    Task&lt;IEnumerable&lt;T&gt;&gt; GetAllAsync();\n    Task AddAsync(T entity);\n    void Update(T entity);\n    void Delete(T entity);\n}\n\npublic class UserRepository : IRepository&lt;User&gt;\n{\n    private readonly AppDbContext _context;\n    public async Task&lt;User&gt; GetByIdAsync(int id) \n        => await _context.Users.FindAsync(id);\n}</code></pre>',
-			},
-			{
-				q: 'What is Unit of Work?',
-				a: '<b><u>Unit of Work</u></b> <u>manages multiple repositories</u> and single transaction.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public interface IUnitOfWork\n{\n    IRepository&lt;User&gt; Users { get; }\n    IRepository&lt;Order&gt; Orders { get; }\n    Task&lt;int&gt; SaveChangesAsync();\n}\n\npublic class UnitOfWork : IUnitOfWork\n{\n    private readonly AppDbContext _context;\n    public IRepository&lt;User&gt; Users { get; }\n    public Task&lt;int&gt; SaveChangesAsync() => _context.SaveChangesAsync();\n}</code></pre>',
-			},
-			// === ADVANCED ===
-			{
-				q: 'What are Shadow Properties?',
-				a: '<b><u>Shadow Properties</u></b> exist in EF model but <u>not in entity class</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Define shadow property\nmodelBuilder.Entity&lt;User&gt;()\n    .Property&lt;DateTime&gt;("LastUpdated");\n\n// Access shadow property\ncontext.Entry(user).Property("LastUpdated").CurrentValue = DateTime.Now;\n\n// Query\nvar users = context.Users\n    .Where(u => EF.Property&lt;DateTime&gt;(u, "LastUpdated") > date);</code></pre>',
-			},
-			{
-				q: 'What are Indexes?',
-				a: '<b><u>Indexes</u></b> <u>improve query performance</u> on frequently searched columns.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Data Annotation\n[Index(nameof(Email), IsUnique = true)]\npublic class User { ... }\n\n// Fluent API\nmodelBuilder.Entity&lt;User&gt;()\n    .HasIndex(u => u.Email)\n    .IsUnique();\n\n// Composite index\nmodelBuilder.Entity&lt;Order&gt;()\n    .HasIndex(o => new { o.UserId, o.Date });</code></pre>',
-			},
-			{
-				q: 'What is Concurrency handling?',
-				a: '<b><u>Concurrency</u></b> is handled using <u>RowVersion/Timestamp</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class User\n{\n    public int Id { get; set; }\n    \n    [Timestamp]\n    public byte[] RowVersion { get; set; }\n}\n\n// EF throws DbUpdateConcurrencyException on conflict\ntry { await context.SaveChangesAsync(); }\ncatch (DbUpdateConcurrencyException ex)\n{\n    // Handle: reload, merge, or notify user\n}</code></pre>',
-			},
-			{
-				q: 'What are Transactions?',
-				a: '<b><u>Transactions</u></b> <u>ensure atomic operations</u> (all succeed or all rollback).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>using var transaction = await context.Database.BeginTransactionAsync();\n\ntry\n{\n    context.Users.Add(user);\n    await context.SaveChangesAsync();\n    \n    context.Orders.Add(order);\n    await context.SaveChangesAsync();\n    \n    await transaction.CommitAsync();\n}\ncatch\n{\n    await transaction.RollbackAsync();\n}</code></pre>',
-			},
-			{
-				q: 'What is Seeding Data?',
-				a: '<b><u>Data Seeding</u></b> <u>inserts default/initial data</u> via migrations.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>protected override void OnModelCreating(ModelBuilder modelBuilder)\n{\n    modelBuilder.Entity&lt;Role&gt;().HasData(\n        new Role { Id = 1, Name = "Admin" },\n        new Role { Id = 2, Name = "User" }\n    );\n}\n\n// Applied via migration\n// dotnet ef migrations add SeedRoles</code></pre>',
-			},
-			{
-				q: 'How to execute Raw SQL?',
-				a: '<b><u>Raw SQL</u></b> executes SQL queries directly.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Query\nvar users = context.Users\n    .FromSqlRaw("SELECT * FROM Users WHERE Age > {0}", 18)\n    .ToList();\n\n// Non-query\ncontext.Database.ExecuteSqlRaw(\n    "UPDATE Users SET Status = @p0 WHERE Id = @p1", status, id);\n\n// Interpolated (auto-parameterized)\ncontext.Database.ExecuteSqlInterpolated(\n    $"DELETE FROM Logs WHERE Date < {cutoffDate}");</code></pre>',
-			},
-			{
-				q: 'What is Performance Tuning in EF Core?',
-				a: '<b><u>Performance Optimization:</u></b><br/><br/>• <b>AsNoTracking()</b> → For read-only queries<br/>• <b>Select() projection</b> → Fetch only needed columns<br/>• <b>Compiled queries</b> → Cache LINQ compilation<br/>• <b>Batching</b> → Bulk operations<br/>• <b>Indexes</b> → On frequently queried columns<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Optimized query\nvar users = await context.Users\n    .AsNoTracking()\n    .Where(u => u.IsActive)\n    .Select(u => new UserDto { Id = u.Id, Name = u.Name })\n    .ToListAsync();</code></pre>',
-			},
-			// === ADDITIONAL ADVANCED TOPICS ===
-			{
-				q: 'What are Global Query Filters?',
-				a: '<b><u>Global Query Filters</u></b> apply <u>automatic WHERE clauses</u> to all queries for an entity.<br/><br/><b>Use Cases:</b> Soft delete, multi-tenancy<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>protected override void OnModelCreating(ModelBuilder modelBuilder)\n{\n    // Soft delete filter\n    modelBuilder.Entity&lt;User&gt;()\n        .HasQueryFilter(u => !u.IsDeleted);\n    \n    // Multi-tenancy\n    modelBuilder.Entity&lt;Order&gt;()\n        .HasQueryFilter(o => o.TenantId == _tenantId);\n}\n\n// Disable filter for specific query\nvar allUsers = context.Users.IgnoreQueryFilters().ToList();</code></pre>',
-			},
-			{
-				q: 'What are Compiled Queries?',
-				a: '<b><u>Compiled Queries</u></b> <u>cache LINQ translation</u> for better performance on repeated queries.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Define compiled query\nprivate static readonly Func&lt;AppDbContext, int, User&gt; GetUserById =\n    EF.CompileQuery((AppDbContext ctx, int id) =>\n        ctx.Users.FirstOrDefault(u => u.Id == id));\n\n// Async version\nprivate static readonly Func&lt;AppDbContext, int, Task&lt;User&gt;&gt; GetUserByIdAsync =\n    EF.CompileAsyncQuery((AppDbContext ctx, int id) =>\n        ctx.Users.FirstOrDefault(u => u.Id == id));\n\n// Usage\nvar user = GetUserById(context, 1);</code></pre>',
-			},
-			{
-				q: 'What is ExecuteUpdate and ExecuteDelete?',
-				a: '<b><u>ExecuteUpdate/ExecuteDelete</u></b> (EF Core 7+) perform <u>bulk operations</u> without loading entities.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Bulk update - no loading!\nawait context.Users\n    .Where(u => u.Status == "Inactive")\n    .ExecuteUpdateAsync(s => s\n        .SetProperty(u => u.Status, "Archived")\n        .SetProperty(u => u.UpdatedAt, DateTime.Now));\n\n// Bulk delete\nawait context.Logs\n    .Where(l => l.Date < DateTime.Now.AddYears(-1))\n    .ExecuteDeleteAsync();</code></pre>',
-			},
-			{
-				q: 'What are Split Queries?',
-				a: '<b><u>Split Queries</u></b> avoid <u>cartesian explosion</u> when loading multiple collections.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Problem: Single query causes cartesian product\nvar users = context.Users\n    .Include(u => u.Orders)\n    .Include(u => u.Addresses)\n    .ToList();  // Huge result set!\n\n// Solution: Split into multiple queries\nvar users = context.Users\n    .Include(u => u.Orders)\n    .Include(u => u.Addresses)\n    .AsSplitQuery()  // 3 separate queries\n    .ToList();</code></pre>',
-			},
-			{
-				q: 'What are Value Converters?',
-				a: '<b><u>Value Converters</u></b> <u>convert property values</u> between .NET and database types.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Enum to string\nmodelBuilder.Entity&lt;Order&gt;()\n    .Property(o => o.Status)\n    .HasConversion&lt;string&gt;();\n\n// Custom converter\nmodelBuilder.Entity&lt;User&gt;()\n    .Property(u => u.Tags)\n    .HasConversion(\n        v => string.Join(",", v),           // To DB\n        v => v.Split(",", StringSplitOptions.RemoveEmptyEntries)  // From DB\n    );</code></pre>',
-			},
-			{
-				q: 'What are Owned Entities?',
-				a: '<b><u>Owned Entities</u></b> are <u>value objects</u> that belong to a parent entity (no separate table by default).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class User\n{\n    public int Id { get; set; }\n    public Address Address { get; set; }  // Owned\n}\n\npublic class Address\n{\n    public string Street { get; set; }\n    public string City { get; set; }\n}\n\n// Configuration\nmodelBuilder.Entity&lt;User&gt;()\n    .OwnsOne(u => u.Address);\n\n// Stored as: Users(Id, Address_Street, Address_City)</code></pre>',
-			},
-			{
-				q: 'What is Table Per Hierarchy (TPH)?',
-				a: '<b><u>TPH</u></b> stores <u>inheritance hierarchy in single table</u> with discriminator column.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public abstract class Payment { public int Id; public decimal Amount; }\npublic class CreditCardPayment : Payment { public string CardNumber; }\npublic class PayPalPayment : Payment { public string Email; }\n\n// Single table with Discriminator column\nmodelBuilder.Entity&lt;Payment&gt;()\n    .HasDiscriminator&lt;string&gt;("PaymentType")\n    .HasValue&lt;CreditCardPayment&gt;("CreditCard")\n    .HasValue&lt;PayPalPayment&gt;("PayPal");</code></pre>',
-			},
-			{
-				q: 'What are Keyless Entities?',
-				a: '<b><u>Keyless Entities</u></b> map to <u>views or raw SQL</u> without primary key.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>[Keyless]\npublic class OrderSummary\n{\n    public int UserId { get; set; }\n    public int TotalOrders { get; set; }\n    public decimal TotalAmount { get; set; }\n}\n\n// Map to view\nmodelBuilder.Entity&lt;OrderSummary&gt;()\n    .ToView("vw_OrderSummary");\n\n// Query\nvar summaries = context.Set&lt;OrderSummary&gt;().ToList();</code></pre>',
-			},
-			{
-				q: 'What is DbContext Pooling?',
-				a: '<b><u>DbContext Pooling</u></b> <u>reuses context instances</u> for better performance.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Instead of AddDbContext, use pooling\nbuilder.Services.AddDbContextPool&lt;AppDbContext&gt;(options =>\n    options.UseSqlServer(connectionString),\n    poolSize: 128);  // Max instances\n\n// Benefits:\n// - Avoids repeated DbContext creation\n// - Reduces GC pressure\n// - ~25% performance improvement</code></pre>',
-			},
-			{
-				q: 'What is Connection Resiliency?',
-				a: '<b><u>Connection Resiliency</u></b> <u>auto-retries</u> on transient database failures.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Enable retry on transient failures\nbuilder.Services.AddDbContext&lt;AppDbContext&gt;(options =>\n    options.UseSqlServer(connectionString, sqlOptions =>\n    {\n        sqlOptions.EnableRetryOnFailure(\n            maxRetryCount: 5,\n            maxRetryDelay: TimeSpan.FromSeconds(30),\n            errorNumbersToAdd: null);\n    }));\n\n// Important for Azure SQL, cloud databases</code></pre>',
-			},
-		]
-	}
+  {
+    title: "Entity Framework Core",
+    questions: [
+      // === FUNDAMENTALS ===
+      {
+        q: "What is Entity Framework?",
+        a: '<b><u>Entity Framework</u></b> is an <u>ORM (Object-Relational Mapper)</u> for .NET that maps database tables to C# objects.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Instead of writing SQL\nvar user = context.Users.Find(1);\nuser.Name = "John";\ncontext.SaveChanges();  // Auto-generates UPDATE SQL</code></pre>',
+      },
+      {
+        q: "What is the difference between EF Core and EF?",
+        a: "<b><u>EF Core</u></b> is the <u>lightweight, cross-platform</u> version of Entity Framework.<br/><br/><b>Key Differences:</b><br/>• EF Core: Cross-platform (.NET Core, .NET 5+)<br/>• EF 6: Windows only (.NET Framework)<br/>• EF Core: Better performance, modular<br/>• EF Core: No Model First, no EDMX designer",
+      },
+      {
+        q: "How to include EF Core in a project?",
+        a: '<b><u>Install EF Core</u></b> via NuGet package manager.<br/><br/><b>Commands:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>dotnet add package Microsoft.EntityFrameworkCore\ndotnet add package Microsoft.EntityFrameworkCore.SqlServer\ndotnet add package Microsoft.EntityFrameworkCore.Tools</code></pre>',
+      },
+      {
+        q: "What is DbContext?",
+        a: '<b><u>DbContext</u></b> <u>manages DB connection and tracks changes</u>. It\'s the main class for database operations.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class AppDbContext : DbContext\n{\n    public DbSet&lt;User&gt; Users { get; set; }\n    public DbSet&lt;Order&gt; Orders { get; set; }\n    \n    protected override void OnConfiguring(DbContextOptionsBuilder options)\n    {\n        options.UseSqlServer("connection-string");\n    }\n}</code></pre>',
+      },
+      {
+        q: "What is DbSet?",
+        a: '<b><u>DbSet&lt;T&gt;</u></b> <u>represents a database table</u>. Each DbSet maps to one table.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class AppDbContext : DbContext\n{\n    public DbSet&lt;User&gt; Users { get; set; }     // → Users table\n    public DbSet&lt;Product&gt; Products { get; set; } // → Products table\n}\n\n// Query table\nvar users = context.Users.ToList();</code></pre>',
+      },
+      {
+        q: "How does DbContext work?",
+        a: '<b><u>DbContext</u></b> <u>tracks changes</u> and generates SQL on SaveChanges().<br/><br/><b>Workflow:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// 1. Query (tracks entities)\nvar user = context.Users.Find(1);\n\n// 2. Modify (change tracker detects)\nuser.Name = "Updated";\n\n// 3. Save (generates UPDATE SQL)\ncontext.SaveChanges();</code></pre>',
+      },
+      {
+        q: "What is DbContext lifetime?",
+        a: "<b><u>DbContext lifetime</u></b> should be <u>Scoped</u> (one per HTTP request).<br/><br/><b>Example:</b><pre class=\"bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm\"><code>// Program.cs - Scoped by default\nbuilder.Services.AddDbContext&lt;AppDbContext&gt;(options =>\n    options.UseSqlServer(connectionString));\n\n// Don't use Singleton - causes concurrency issues\n// Don't use Transient - loses change tracking</code></pre>",
+      },
+      // === APPROACHES ===
+      {
+        q: "What is Code First?",
+        a: '<b><u>Code First</u></b> creates <u>database from C# classes</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// 1. Create entity class\npublic class User\n{\n    public int Id { get; set; }\n    public string Name { get; set; }\n}\n\n// 2. Add to DbContext\npublic DbSet&lt;User&gt; Users { get; set; }\n\n// 3. Generate DB\n// dotnet ef migrations add InitialCreate\n// dotnet ef database update</code></pre>',
+      },
+      {
+        q: "What is Database First?",
+        a: '<b><u>Database First</u></b> <u>generates code from existing database</u>.<br/><br/><b>Command:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>dotnet ef dbcontext scaffold \\\n  "Server=.;Database=MyDb;Trusted_Connection=True" \\\n  Microsoft.EntityFrameworkCore.SqlServer \\\n  -o Models</code></pre>',
+      },
+      {
+        q: "What is Model First?",
+        a: "<b><u>Model First</u></b> designs model visually → generates database.<br/><br/><b>Note:</b> Model First with EDMX designer is <u>NOT supported in EF Core</u>. Only available in EF 6 (.NET Framework).<br/><br/><b>EF Core approaches:</b> Code First and Database First only.",
+      },
+      {
+        q: "What are EF Core approaches?",
+        a: "<b><u>EF Core supports:</u></b><br/><br/>• <b>Code First</b> → Write C# classes → Generate database<br/>• <b>Database First</b> → Existing DB → Scaffold C# classes<br/><br/><b>Code First is recommended</b> for new projects (better version control, migrations).",
+      },
+      // === MIGRATIONS ===
+      {
+        q: "What are Migrations?",
+        a: '<b><u>Migrations</u></b> <u>track and apply database schema changes</u>.<br/><br/><b>Workflow:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// 1. Change entity\npublic class User { public string Email { get; set; } }  // Added\n\n// 2. Create migration\ndotnet ef migrations add AddUserEmail\n\n// 3. Apply to database\ndotnet ef database update</code></pre>',
+      },
+      {
+        q: "What are Migration commands?",
+        a: '<b><u>Migration Commands:</u></b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code># Create migration\ndotnet ef migrations add MigrationName\n\n# Apply migrations\ndotnet ef database update\n\n# Remove last migration (if not applied)\ndotnet ef migrations remove\n\n# Generate SQL script\ndotnet ef migrations script\n\n# List migrations\ndotnet ef migrations list</code></pre>',
+      },
+      {
+        q: "How to release database changes?",
+        a: '<b><u>Database Release</u></b> uses migrations for production deployments.<br/><br/><b>Options:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code># 1. Generate SQL script (recommended for production)\ndotnet ef migrations script -o script.sql\n\n# 2. Apply at runtime\ncontext.Database.Migrate();\n\n# 3. EF Core Bundle (self-contained executable)\ndotnet ef migrations bundle</code></pre>',
+      },
+      // === CONFIGURATION ===
+      {
+        q: "What is Fluent API?",
+        a: '<b><u>Fluent API</u></b> <u>configures model via code</u> in OnModelCreating. Overrides Data Annotations.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>protected override void OnModelCreating(ModelBuilder modelBuilder)\n{\n    modelBuilder.Entity&lt;User&gt;(entity =>\n    {\n        entity.ToTable("Users");\n        entity.HasKey(u => u.Id);\n        entity.Property(u => u.Name).HasMaxLength(100).IsRequired();\n        entity.HasIndex(u => u.Email).IsUnique();\n    });\n}</code></pre>',
+      },
+      {
+        q: "What are Data Annotations?",
+        a: '<b><u>Data Annotations</u></b> are <u>attributes for validation and mapping</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class User\n{\n    [Key]\n    public int Id { get; set; }\n    \n    [Required]\n    [MaxLength(100)]\n    public string Name { get; set; }\n    \n    [Column("user_email")]\n    public string Email { get; set; }\n    \n    [NotMapped]  // Ignore this property\n    public string FullName => $"{FirstName} {LastName}";\n}</code></pre>',
+      },
+      {
+        q: "What is Fluent Design?",
+        a: '<b><u>Fluent Design</u></b> is a <u>method chaining pattern</u> for readable configuration.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>modelBuilder.Entity&lt;Order&gt;()\n    .HasOne(o => o.User)        // Chain method 1\n    .WithMany(u => u.Orders)    // Chain method 2\n    .HasForeignKey(o => o.UserId)  // Chain method 3\n    .OnDelete(DeleteBehavior.Cascade);  // Chain method 4</code></pre>',
+      },
+      // === KEYS & RELATIONSHIPS ===
+      {
+        q: "What is Primary Key?",
+        a: '<b><u>Primary Key</u></b> is a <u>unique identifier</u> for each row.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class User\n{\n    public int Id { get; set; }  // Convention: Id or UserId = PK\n}\n\n// Or explicit\n[Key]\npublic int UserId { get; set; }\n\n// Fluent API\nmodelBuilder.Entity&lt;User&gt;().HasKey(u => u.UserId);</code></pre>',
+      },
+      {
+        q: "What is Composite Key?",
+        a: '<b><u>Composite Key</u></b> uses <u>multiple columns as primary key</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Join table example\npublic class OrderProduct\n{\n    public int OrderId { get; set; }\n    public int ProductId { get; set; }\n}\n\n// Fluent API (required for composite keys)\nmodelBuilder.Entity&lt;OrderProduct&gt;()\n    .HasKey(op => new { op.OrderId, op.ProductId });</code></pre>',
+      },
+      {
+        q: "What is Foreign Key?",
+        a: '<b><u>Foreign Key</u></b> creates a <u>relation between tables</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class Order\n{\n    public int Id { get; set; }\n    \n    public int UserId { get; set; }  // FK\n    public User User { get; set; }   // Navigation property\n}\n\npublic class User\n{\n    public int Id { get; set; }\n    public ICollection&lt;Order&gt; Orders { get; set; }  // Reverse nav\n}</code></pre>',
+      },
+      {
+        q: "What is Cascade Delete?",
+        a: '<b><u>Cascade Delete</u></b> <u>auto-deletes related records</u> when parent is deleted.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>modelBuilder.Entity&lt;Order&gt;()\n    .HasOne(o => o.User)\n    .WithMany(u => u.Orders)\n    .OnDelete(DeleteBehavior.Cascade);  // Delete orders when user deleted\n\n// Options: Cascade, Restrict, SetNull, NoAction</code></pre>',
+      },
+      // === LOADING STRATEGIES ===
+      {
+        q: "What is Tracking?",
+        a: '<b><u>Tracking</u></b> means <u>EF monitors entity changes</u> for SaveChanges().<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var user = context.Users.Find(1);  // Tracked\nuser.Name = "Updated";              // Change detected\ncontext.SaveChanges();              // UPDATE generated\n\n// Check tracking state\nvar state = context.Entry(user).State;  // Modified</code></pre>',
+      },
+      {
+        q: "What is NoTracking?",
+        a: '<b><u>AsNoTracking()</u></b> <u>improves read performance</u> by skipping change tracking.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Read-only query (faster)\nvar users = context.Users\n    .AsNoTracking()\n    .ToList();\n\n// Global setting\ncontext.ChangeTracker.QueryTrackingBehavior = \n    QueryTrackingBehavior.NoTracking;</code></pre>',
+      },
+      {
+        q: "What is Lazy Loading?",
+        a: '<b><u>Lazy Loading</u></b> <u>loads related data on demand</u> when navigation property is accessed.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Enable (requires proxies package)\nbuilder.Services.AddDbContext&lt;AppDbContext&gt;(options =>\n    options.UseLazyLoadingProxies().UseSqlServer(conn));\n\n// Navigation must be virtual\npublic virtual ICollection&lt;Order&gt; Orders { get; set; }\n\n// Access triggers query\nvar orders = user.Orders;  // SELECT from Orders WHERE UserId = @id</code></pre>',
+      },
+      {
+        q: "What is Eager Loading?",
+        a: '<b><u>Eager Loading</u></b> <u>loads related data upfront</u> using Include().<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Single level\nvar users = context.Users\n    .Include(u => u.Orders)\n    .ToList();\n\n// Nested\nvar users = context.Users\n    .Include(u => u.Orders)\n        .ThenInclude(o => o.Products)\n    .ToList();</code></pre>',
+      },
+      {
+        q: "What is Explicit Loading?",
+        a: '<b><u>Explicit Loading</u></b> <u>manually loads</u> navigation properties when needed.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var user = context.Users.Find(1);\n\n// Load related data explicitly\ncontext.Entry(user)\n    .Collection(u => u.Orders)\n    .Load();\n\n// For single navigation\ncontext.Entry(order)\n    .Reference(o => o.User)\n    .Load();</code></pre>',
+      },
+      // === PATTERNS ===
+      {
+        q: "What is Repository Pattern?",
+        a: '<b><u>Repository Pattern</u></b> <u>abstracts database access logic</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public interface IRepository&lt;T&gt;\n{\n    Task&lt;T&gt; GetByIdAsync(int id);\n    Task&lt;IEnumerable&lt;T&gt;&gt; GetAllAsync();\n    Task AddAsync(T entity);\n    void Update(T entity);\n    void Delete(T entity);\n}\n\npublic class UserRepository : IRepository&lt;User&gt;\n{\n    private readonly AppDbContext _context;\n    public async Task&lt;User&gt; GetByIdAsync(int id) \n        => await _context.Users.FindAsync(id);\n}</code></pre>',
+      },
+      {
+        q: "What is Unit of Work?",
+        a: '<b><u>Unit of Work</u></b> <u>manages multiple repositories</u> and single transaction.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public interface IUnitOfWork\n{\n    IRepository&lt;User&gt; Users { get; }\n    IRepository&lt;Order&gt; Orders { get; }\n    Task&lt;int&gt; SaveChangesAsync();\n}\n\npublic class UnitOfWork : IUnitOfWork\n{\n    private readonly AppDbContext _context;\n    public IRepository&lt;User&gt; Users { get; }\n    public Task&lt;int&gt; SaveChangesAsync() => _context.SaveChangesAsync();\n}</code></pre>',
+      },
+      // === ADVANCED ===
+      {
+        q: "What are Shadow Properties?",
+        a: '<b><u>Shadow Properties</u></b> exist in EF model but <u>not in entity class</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Define shadow property\nmodelBuilder.Entity&lt;User&gt;()\n    .Property&lt;DateTime&gt;("LastUpdated");\n\n// Access shadow property\ncontext.Entry(user).Property("LastUpdated").CurrentValue = DateTime.Now;\n\n// Query\nvar users = context.Users\n    .Where(u => EF.Property&lt;DateTime&gt;(u, "LastUpdated") > date);</code></pre>',
+      },
+      {
+        q: "What are Indexes?",
+        a: '<b><u>Indexes</u></b> <u>improve query performance</u> on frequently searched columns.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Data Annotation\n[Index(nameof(Email), IsUnique = true)]\npublic class User { ... }\n\n// Fluent API\nmodelBuilder.Entity&lt;User&gt;()\n    .HasIndex(u => u.Email)\n    .IsUnique();\n\n// Composite index\nmodelBuilder.Entity&lt;Order&gt;()\n    .HasIndex(o => new { o.UserId, o.Date });</code></pre>',
+      },
+      {
+        q: "What is Concurrency handling?",
+        a: '<b><u>Concurrency</u></b> is handled using <u>RowVersion/Timestamp</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class User\n{\n    public int Id { get; set; }\n    \n    [Timestamp]\n    public byte[] RowVersion { get; set; }\n}\n\n// EF throws DbUpdateConcurrencyException on conflict\ntry { await context.SaveChangesAsync(); }\ncatch (DbUpdateConcurrencyException ex)\n{\n    // Handle: reload, merge, or notify user\n}</code></pre>',
+      },
+      {
+        q: "What are Transactions?",
+        a: '<b><u>Transactions</u></b> <u>ensure atomic operations</u> (all succeed or all rollback).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>using var transaction = await context.Database.BeginTransactionAsync();\n\ntry\n{\n    context.Users.Add(user);\n    await context.SaveChangesAsync();\n    \n    context.Orders.Add(order);\n    await context.SaveChangesAsync();\n    \n    await transaction.CommitAsync();\n}\ncatch\n{\n    await transaction.RollbackAsync();\n}</code></pre>',
+      },
+      {
+        q: "What is Seeding Data?",
+        a: '<b><u>Data Seeding</u></b> <u>inserts default/initial data</u> via migrations.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>protected override void OnModelCreating(ModelBuilder modelBuilder)\n{\n    modelBuilder.Entity&lt;Role&gt;().HasData(\n        new Role { Id = 1, Name = "Admin" },\n        new Role { Id = 2, Name = "User" }\n    );\n}\n\n// Applied via migration\n// dotnet ef migrations add SeedRoles</code></pre>',
+      },
+      {
+        q: "How to execute Raw SQL?",
+        a: '<b><u>Raw SQL</u></b> executes SQL queries directly.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Query\nvar users = context.Users\n    .FromSqlRaw("SELECT * FROM Users WHERE Age > {0}", 18)\n    .ToList();\n\n// Non-query\ncontext.Database.ExecuteSqlRaw(\n    "UPDATE Users SET Status = @p0 WHERE Id = @p1", status, id);\n\n// Interpolated (auto-parameterized)\ncontext.Database.ExecuteSqlInterpolated(\n    $"DELETE FROM Logs WHERE Date < {cutoffDate}");</code></pre>',
+      },
+      {
+        q: "What is Performance Tuning in EF Core?",
+        a: '<b><u>Performance Optimization:</u></b><br/><br/>• <b>AsNoTracking()</b> → For read-only queries<br/>• <b>Select() projection</b> → Fetch only needed columns<br/>• <b>Compiled queries</b> → Cache LINQ compilation<br/>• <b>Batching</b> → Bulk operations<br/>• <b>Indexes</b> → On frequently queried columns<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Optimized query\nvar users = await context.Users\n    .AsNoTracking()\n    .Where(u => u.IsActive)\n    .Select(u => new UserDto { Id = u.Id, Name = u.Name })\n    .ToListAsync();</code></pre>',
+      },
+      // === COMMON METHODS ===
+      {
+        q: "What is Add() method?",
+        a: '<b><u>Add()</u></b> <u>adds a new entity</u> to be inserted into the database.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var user = new User { Name = "John", Email = "john@test.com" };\ncontext.Users.Add(user);  // Marks as Added\ncontext.SaveChanges();    // INSERT INTO Users...</code></pre>',
+      },
+      {
+        q: "What is AddRange() method?",
+        a: '<b><u>AddRange()</u></b> <u>adds multiple entities</u> at once.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var users = new List&lt;User&gt;\n{\n    new User { Name = "John" },\n    new User { Name = "Jane" },\n    new User { Name = "Bob" }\n};\ncontext.Users.AddRange(users);\ncontext.SaveChanges();  // Single batch INSERT</code></pre>',
+      },
+      {
+        q: "What is Update() method?",
+        a: '<b><u>Update()</u></b> <u>marks an entity as modified</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// For disconnected entities\nvar user = new User { Id = 1, Name = "Updated" };\ncontext.Users.Update(user);  // Marks all properties modified\ncontext.SaveChanges();       // UPDATE Users SET...\n\n// For tracked entities, just modify and save\nvar tracked = context.Users.Find(1);\ntracked.Name = "Updated";  // Auto-detected\ncontext.SaveChanges();</code></pre>',
+      },
+      {
+        q: "What is Remove() method?",
+        a: '<b><u>Remove()</u></b> <u>marks an entity for deletion</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var user = context.Users.Find(1);\ncontext.Users.Remove(user);\ncontext.SaveChanges();  // DELETE FROM Users WHERE Id = 1\n\n// RemoveRange for multiple\ncontext.Users.RemoveRange(usersToDelete);</code></pre>',
+      },
+      {
+        q: "What is SaveChanges() method?",
+        a: '<b><u>SaveChanges()</u></b> <u>commits all changes</u> to the database.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>context.Users.Add(new User { Name = "John" });\ncontext.Products.Update(product);\ncontext.Orders.Remove(order);\n\nint rowsAffected = context.SaveChanges();  // Executes all pending changes\n\n// Async version\nawait context.SaveChangesAsync();</code></pre>',
+      },
+      {
+        q: "What is Find() method?",
+        a: '<b><u>Find()</u></b> <u>retrieves by primary key</u> (checks cache first).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Checks local cache first, then queries DB\nvar user = context.Users.Find(1);\n\n// Composite key\nvar orderItem = context.OrderItems.Find(orderId, productId);\n\n// Async version\nvar user = await context.Users.FindAsync(1);</code></pre>',
+      },
+      {
+        q: "What is FirstOrDefault() method?",
+        a: '<b><u>FirstOrDefault()</u></b> returns the <u>first matching record or null</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var user = context.Users\n    .FirstOrDefault(u => u.Email == "john@test.com");\n\nif (user == null)\n    Console.WriteLine("User not found");\n\n// First() throws exception if not found</code></pre>',
+      },
+      {
+        q: "What is SingleOrDefault() method?",
+        a: '<b><u>SingleOrDefault()</u></b> returns a <u>single record or null</u> (throws if multiple).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Use when expecting exactly 0 or 1 result\nvar user = context.Users\n    .SingleOrDefault(u => u.Email == "unique@test.com");\n\n// Throws InvalidOperationException if > 1 match\n// Single() throws if 0 or > 1 match</code></pre>',
+      },
+      {
+        q: "What is Where() method?",
+        a: '<b><u>Where()</u></b> <u>filters records</u> based on a condition.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>var activeUsers = context.Users\n    .Where(u => u.IsActive && u.Age >= 18)\n    .ToList();\n\n// Multiple conditions\nvar results = context.Products\n    .Where(p => p.Price > 100)\n    .Where(p => p.Category == "Electronics")\n    .ToList();</code></pre>',
+      },
+      {
+        q: "What is ToList() method?",
+        a: '<b><u>ToList()</u></b> <u>executes query</u> and returns results as a list.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Query NOT executed until ToList()\nvar query = context.Users.Where(u => u.IsActive);\n\n// NOW query executes\nList&lt;User&gt; users = query.ToList();\n\n// Async version\nvar users = await context.Users.ToListAsync();</code></pre>',
+      },
+      {
+        q: "What is Any() method?",
+        a: '<b><u>Any()</u></b> <u>checks if any record exists</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Check if any users exist\nbool hasUsers = context.Users.Any();\n\n// With condition\nbool hasAdmins = context.Users.Any(u => u.Role == "Admin");\n\n// Efficient - doesn\'t load all records\n// SELECT CASE WHEN EXISTS(...) THEN 1 ELSE 0 END</code></pre>',
+      },
+      {
+        q: "What is Count() method?",
+        a: '<b><u>Count()</u></b> returns the <u>total number of records</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>int totalUsers = context.Users.Count();\n\n// With condition\nint activeCount = context.Users.Count(u => u.IsActive);\n\n// Async version\nint count = await context.Users.CountAsync();\n\n// LongCount() for large datasets</code></pre>',
+      },
+      {
+        q: "What is Include() method?",
+        a: '<b><u>Include()</u></b> <u>loads related entities</u> (eager loading).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Load orders with user\nvar orders = context.Orders\n    .Include(o => o.User)\n    .Include(o => o.Items)\n    .ToList();\n\n// ThenInclude for nested\nvar orders = context.Orders\n    .Include(o => o.Items)\n        .ThenInclude(i => i.Product)\n    .ToList();</code></pre>',
+      },
+      {
+        q: "What is AsNoTracking() method?",
+        a: '<b><u>AsNoTracking()</u></b> <u>disables change tracking</u> for better performance.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Read-only queries - faster\nvar users = context.Users\n    .AsNoTracking()\n    .Where(u => u.IsActive)\n    .ToList();\n\n// Use for: Reports, listings, read-only APIs\n// Don\'t use when: You need to update entities</code></pre>',
+      },
+      {
+        q: "What is BeginTransaction() method?",
+        a: '<b><u>BeginTransaction()</u></b> <u>starts a database transaction</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>using var transaction = context.Database.BeginTransaction();\ntry\n{\n    context.Users.Add(user);\n    context.SaveChanges();\n    \n    context.Orders.Add(order);\n    context.SaveChanges();\n    \n    transaction.Commit();\n}\ncatch\n{\n    transaction.Rollback();\n    throw;\n}</code></pre>',
+      },
+      {
+        q: "What is Rollback() method?",
+        a: '<b><u>Rollback()</u></b> <u>reverts transaction changes</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>using var transaction = context.Database.BeginTransaction();\ntry\n{\n    // Multiple operations\n    context.Users.Update(user);\n    context.SaveChanges();\n    \n    throw new Exception("Something failed");\n}\ncatch\n{\n    transaction.Rollback();  // Undo all changes\n    throw;\n}</code></pre>',
+      },
+      {
+        q: "What is Commit() method?",
+        a: '<b><u>Commit()</u></b> <u>saves transaction changes permanently</u>.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>using var transaction = await context.Database.BeginTransactionAsync();\n\nawait context.Users.AddAsync(user);\nawait context.SaveChangesAsync();\n\nawait context.Orders.AddAsync(order);\nawait context.SaveChangesAsync();\n\nawait transaction.CommitAsync();  // All changes now permanent</code></pre>',
+      },
+      // === ADDITIONAL ADVANCED TOPICS ===
+      {
+        q: "What are Global Query Filters?",
+        a: '<b><u>Global Query Filters</u></b> apply <u>automatic WHERE clauses</u> to all queries for an entity.<br/><br/><b>Use Cases:</b> Soft delete, multi-tenancy<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>protected override void OnModelCreating(ModelBuilder modelBuilder)\n{\n    // Soft delete filter\n    modelBuilder.Entity&lt;User&gt;()\n        .HasQueryFilter(u => !u.IsDeleted);\n    \n    // Multi-tenancy\n    modelBuilder.Entity&lt;Order&gt;()\n        .HasQueryFilter(o => o.TenantId == _tenantId);\n}\n\n// Disable filter for specific query\nvar allUsers = context.Users.IgnoreQueryFilters().ToList();</code></pre>',
+      },
+      {
+        q: "What are Compiled Queries?",
+        a: '<b><u>Compiled Queries</u></b> <u>cache LINQ translation</u> for better performance on repeated queries.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Define compiled query\nprivate static readonly Func&lt;AppDbContext, int, User&gt; GetUserById =\n    EF.CompileQuery((AppDbContext ctx, int id) =>\n        ctx.Users.FirstOrDefault(u => u.Id == id));\n\n// Async version\nprivate static readonly Func&lt;AppDbContext, int, Task&lt;User&gt;&gt; GetUserByIdAsync =\n    EF.CompileAsyncQuery((AppDbContext ctx, int id) =>\n        ctx.Users.FirstOrDefault(u => u.Id == id));\n\n// Usage\nvar user = GetUserById(context, 1);</code></pre>',
+      },
+      {
+        q: "What is ExecuteUpdate and ExecuteDelete?",
+        a: '<b><u>ExecuteUpdate/ExecuteDelete</u></b> (EF Core 7+) perform <u>bulk operations</u> without loading entities.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Bulk update - no loading!\nawait context.Users\n    .Where(u => u.Status == "Inactive")\n    .ExecuteUpdateAsync(s => s\n        .SetProperty(u => u.Status, "Archived")\n        .SetProperty(u => u.UpdatedAt, DateTime.Now));\n\n// Bulk delete\nawait context.Logs\n    .Where(l => l.Date < DateTime.Now.AddYears(-1))\n    .ExecuteDeleteAsync();</code></pre>',
+      },
+      {
+        q: "What are Split Queries?",
+        a: '<b><u>Split Queries</u></b> avoid <u>cartesian explosion</u> when loading multiple collections.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Problem: Single query causes cartesian product\nvar users = context.Users\n    .Include(u => u.Orders)\n    .Include(u => u.Addresses)\n    .ToList();  // Huge result set!\n\n// Solution: Split into multiple queries\nvar users = context.Users\n    .Include(u => u.Orders)\n    .Include(u => u.Addresses)\n    .AsSplitQuery()  // 3 separate queries\n    .ToList();</code></pre>',
+      },
+      {
+        q: "What are Value Converters?",
+        a: '<b><u>Value Converters</u></b> <u>convert property values</u> between .NET and database types.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Enum to string\nmodelBuilder.Entity&lt;Order&gt;()\n    .Property(o => o.Status)\n    .HasConversion&lt;string&gt;();\n\n// Custom converter\nmodelBuilder.Entity&lt;User&gt;()\n    .Property(u => u.Tags)\n    .HasConversion(\n        v => string.Join(",", v),           // To DB\n        v => v.Split(",", StringSplitOptions.RemoveEmptyEntries)  // From DB\n    );</code></pre>',
+      },
+      {
+        q: "What are Owned Entities?",
+        a: '<b><u>Owned Entities</u></b> are <u>value objects</u> that belong to a parent entity (no separate table by default).<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public class User\n{\n    public int Id { get; set; }\n    public Address Address { get; set; }  // Owned\n}\n\npublic class Address\n{\n    public string Street { get; set; }\n    public string City { get; set; }\n}\n\n// Configuration\nmodelBuilder.Entity&lt;User&gt;()\n    .OwnsOne(u => u.Address);\n\n// Stored as: Users(Id, Address_Street, Address_City)</code></pre>',
+      },
+      {
+        q: "What is Table Per Hierarchy (TPH)?",
+        a: '<b><u>TPH</u></b> stores <u>inheritance hierarchy in single table</u> with discriminator column.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>public abstract class Payment { public int Id; public decimal Amount; }\npublic class CreditCardPayment : Payment { public string CardNumber; }\npublic class PayPalPayment : Payment { public string Email; }\n\n// Single table with Discriminator column\nmodelBuilder.Entity&lt;Payment&gt;()\n    .HasDiscriminator&lt;string&gt;("PaymentType")\n    .HasValue&lt;CreditCardPayment&gt;("CreditCard")\n    .HasValue&lt;PayPalPayment&gt;("PayPal");</code></pre>',
+      },
+      {
+        q: "What are Keyless Entities?",
+        a: '<b><u>Keyless Entities</u></b> map to <u>views or raw SQL</u> without primary key.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>[Keyless]\npublic class OrderSummary\n{\n    public int UserId { get; set; }\n    public int TotalOrders { get; set; }\n    public decimal TotalAmount { get; set; }\n}\n\n// Map to view\nmodelBuilder.Entity&lt;OrderSummary&gt;()\n    .ToView("vw_OrderSummary");\n\n// Query\nvar summaries = context.Set&lt;OrderSummary&gt;().ToList();</code></pre>',
+      },
+      {
+        q: "What is DbContext Pooling?",
+        a: '<b><u>DbContext Pooling</u></b> <u>reuses context instances</u> for better performance.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Instead of AddDbContext, use pooling\nbuilder.Services.AddDbContextPool&lt;AppDbContext&gt;(options =>\n    options.UseSqlServer(connectionString),\n    poolSize: 128);  // Max instances\n\n// Benefits:\n// - Avoids repeated DbContext creation\n// - Reduces GC pressure\n// - ~25% performance improvement</code></pre>',
+      },
+      {
+        q: "What is Connection Resiliency?",
+        a: '<b><u>Connection Resiliency</u></b> <u>auto-retries</u> on transient database failures.<br/><br/><b>Example:</b><pre class="bg-gray-800 text-gray-100 p-3 rounded-lg mt-2 overflow-x-auto text-sm"><code>// Enable retry on transient failures\nbuilder.Services.AddDbContext&lt;AppDbContext&gt;(options =>\n    options.UseSqlServer(connectionString, sqlOptions =>\n    {\n        sqlOptions.EnableRetryOnFailure(\n            maxRetryCount: 5,\n            maxRetryDelay: TimeSpan.FromSeconds(30),\n            errorNumbersToAdd: null);\n    }));\n\n// Important for Azure SQL, cloud databases</code></pre>',
+      },
+    ],
+  },
 ];
 
-const totalQuestions = topics.reduce((sum, topic) => sum + topic.questions.length, 0);
+const totalQuestions = topics.reduce(
+  (sum, topic) => sum + topic.questions.length,
+  0,
+);
 ---
 
 <Layout title="Entity Framework Quick Reference - .NET Developer Guide">
-	<div class="max-w-4xl mx-auto px-4 py-12">
-		<!-- Header -->
-		<div class="mb-12">
-			<div class="flex items-center gap-3 mb-4">
-				<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-500 to-teal-500 flex items-center justify-center text-2xl">
-					🗃️
-				</div>
-				<h1 class="text-4xl font-bold text-gray-900">Entity Framework Core</h1>
-				<span class="ml-2 px-3 py-1 bg-green-100 text-green-700 text-sm font-medium rounded-full">
-					{totalQuestions} Questions
-				</span>
-			</div>
-			<p class="text-gray-600 text-lg">
-				Learn Entity Framework Core ORM concepts, querying, and performance optimization techniques.
-			</p>
-		</div>
+  <div class="max-w-4xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="mb-12">
+      <div class="flex items-center gap-3 mb-4">
+        <div
+          class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-500 to-teal-500 flex items-center justify-center text-2xl"
+        >
+          🗃️
+        </div>
+        <h1 class="text-4xl font-bold text-gray-900">Entity Framework Core</h1>
+        <span
+          class="ml-2 px-3 py-1 bg-green-100 text-green-700 text-sm font-medium rounded-full"
+        >
+          {totalQuestions} Questions
+        </span>
+      </div>
+      <p class="text-gray-600 text-lg">
+        Learn Entity Framework Core ORM concepts, querying, and performance
+        optimization techniques.
+      </p>
+    </div>
 
-		<!-- Topics -->
-		<div class="space-y-8">
-			{topics.map((topic) => (
-				<div class="bg-white/70 backdrop-blur-sm rounded-xl border border-purple-100 overflow-hidden shadow-sm">
-					<div class="bg-gradient-to-r from-green-50 to-teal-50 px-6 py-4 border-b border-gray-200">
-						<h2 class="text-xl font-semibold text-gray-900">{topic.title}</h2>
-					</div>
-					<div class="divide-y divide-gray-100">
-						{topic.questions.map((qa) => (
-							<div class="p-6">
-								<h3 class="text-green-700 font-medium mb-3 flex items-start gap-2">
-									<span class="text-green-600 mt-1">Q:</span>
-									{qa.q}
-								</h3>
-								<div class="text-gray-700 pl-6">
-									<span class="text-teal-600 font-medium">A:</span> <span set:html={qa.a}></span>
-								</div>
-							</div>
-						))}
-					</div>
-				</div>
-			))}
-		</div>
+    <!-- Topics -->
+    <div class="space-y-8">
+      {
+        topics.map((topic) => (
+          <div class="bg-white/70 backdrop-blur-sm rounded-xl border border-purple-100 overflow-hidden shadow-sm">
+            <div class="bg-gradient-to-r from-green-50 to-teal-50 px-6 py-4 border-b border-gray-200">
+              <h2 class="text-xl font-semibold text-gray-900">{topic.title}</h2>
+            </div>
+            <div class="divide-y divide-gray-100">
+              {topic.questions.map((qa) => (
+                <div class="p-6">
+                  <h3 class="text-green-700 font-medium mb-3 flex items-start gap-2">
+                    <span class="text-green-600 mt-1">Q:</span>
+                    {qa.q}
+                  </h3>
+                  <div class="text-gray-700 pl-6">
+                    <span class="text-teal-600 font-medium">A:</span>{" "}
+                    <span set:html={qa.a} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
 
-		<!-- Navigation -->
-		<div class="mt-12 flex justify-between">
-			<a href="/csharp" class="text-green-600 hover:text-green-700 flex items-center gap-2">
-				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-				</svg>
-				Previous: C#
-			</a>
-			<a href="/linq" class="text-green-600 hover:text-green-700 flex items-center gap-2">
-				Next: LINQ
-				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-				</svg>
-			</a>
-		</div>
-	</div>
+    <!-- Navigation -->
+    <div class="mt-12 flex justify-between">
+      <a
+        href="/csharp"
+        class="text-green-600 hover:text-green-700 flex items-center gap-2"
+      >
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 19l-7-7 7-7"></path>
+        </svg>
+        Previous: C#
+      </a>
+      <a
+        href="/linq"
+        class="text-green-600 hover:text-green-700 flex items-center gap-2"
+      >
+        Next: LINQ
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5l7 7-7 7"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
 </Layout>
